@@ -22,6 +22,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
@@ -34,3 +35,15 @@ flutter:
   #   - family: Mulish
   #     fonts:
   #       - asset: assets/fonts/Mulish-Variable.ttf
+
+# Icône : `dart run flutter_launcher_icons` régénère Android et iOS
+# depuis assets/icon (sources SVG à côté des PNG).
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/icon/icon.png
+  remove_alpha_ios: true
+  adaptive_icon_background: assets/icon/background.png
+  adaptive_icon_foreground: assets/icon/foreground.png
+  adaptive_icon_monochrome: assets/icon/monochrome.png
+  min_sdk_android: 21

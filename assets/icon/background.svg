@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+  <linearGradient id="beer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD15C"/><stop offset="1" stop-color="#F39A1A"/></linearGradient>
+  <linearGradient id="wine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2486F"/><stop offset="1" stop-color="#9E1D45"/></linearGradient>
+  <linearGradient id="bgForest" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E6B55"/><stop offset="1" stop-color="#14302A"/></linearGradient>
+  <linearGradient id="bgPop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7B4DFF"/><stop offset="1" stop-color="#FF5C8A"/></linearGradient>
+  <linearGradient id="bgNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#243B55"/><stop offset="1" stop-color="#141E30"/></linearGradient>
+  <linearGradient id="gauge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7BE0A8"/><stop offset=".55" stop-color="#FFD15C"/><stop offset="1" stop-color="#FF5C6C"/></linearGradient>
+<linearGradient id="bgPop2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6C4BFF"/><stop offset=".6" stop-color="#C64BD9"/><stop offset="1" stop-color="#FF6B8B"/></linearGradient>
+<linearGradient id="bgMint" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A8F70"/><stop offset="1" stop-color="#173A30"/></linearGradient>
+</defs><rect width="1024" height="1024" fill="url(#bgPop2)"/>
+<g transform="translate(512 512) scale(1) translate(-512 -512)"></g></svg>

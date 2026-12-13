@@ -1,3 +1,5 @@
+import 'dart:ui' show Color;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -36,6 +38,9 @@ class LocalLimitNotifier implements LimitNotifier {
   static const _id = 1;
   static const _channelId = 'below_limit';
 
+  /// Silhouette blanche (barre d'état) ; android/app/src/main/res/drawable-*.
+  static const _smallIcon = '@drawable/ic_stat_notify';
+
   final FlutterLocalNotificationsPlugin _plugin;
   bool _permissionAsked = false;
 
@@ -52,7 +57,7 @@ class LocalLimitNotifier implements LimitNotifier {
       final plugin = FlutterLocalNotificationsPlugin();
       await plugin.initialize(
         settings: const InitializationSettings(
-          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+          android: AndroidInitializationSettings(_smallIcon),
           // La permission est demandée au premier verre, pas au lancement.
           iOS: DarwinInitializationSettings(
             requestAlertPermission: false,
@@ -106,6 +111,8 @@ class LocalLimitNotifier implements LimitNotifier {
                 'Prévient quand l\'alcoolémie estimée repasse sous le seuil',
             importance: Importance.high,
             priority: Priority.high,
+            icon: _smallIcon,
+            color: Color(0xFF6C4BFF),
           ),
           iOS: DarwinNotificationDetails(),
         ),

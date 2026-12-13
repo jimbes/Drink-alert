@@ -134,6 +134,22 @@ polices Newsreader et Mulish, déposer les fichiers `.ttf` dans
 `assets/fonts/` et décommenter la section `fonts` de `pubspec.yaml`.
 Sans elles, la police système est utilisée.
 
+### Icône
+
+Une chope de bière et un verre de vin qui trinquent, sous une jauge (vert
+→ jaune → rouge) qui évoque la surveillance du taux, sur un dégradé
+violet-rose. Sources dans `assets/icon/` :
+
+- `icon.svg` / `icon.png` : icône complète (iOS, Android ancien format) ;
+- `foreground.*`, `background.*` : calques de l'icône adaptative Android ;
+- `monochrome.png` : icône à thème (Android 13+) ;
+- `android/app/src/main/res/drawable-*/ic_stat_notify.png` : silhouette
+  blanche des notifications.
+
+Après modification des PNG : `dart run flutter_launcher_icons`, puis
+annuler le changement qu'il fait dans `ios/Runner.xcodeproj/project.pbxproj`
+(bug connu de l'outil).
+
 ## Lancer le projet
 
 ```bash
