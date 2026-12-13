@@ -9,11 +9,14 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_local_notifications: ^23.0.4
   flutter_localizations:
     sdk: flutter
+  flutter_timezone: ^5.1.1
   intl: any
   material_ui: ^1.1.0
   shared_preferences: ^2.3.0
+  timezone: ^0.11.2
 
 dev_dependencies:
   flutter_test:

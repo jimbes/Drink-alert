@@ -5,15 +5,19 @@ import '../models/drink.dart';
 import '../models/meal.dart';
 import '../models/profile.dart';
 import '../services/bac_calculator.dart';
+import '../services/limit_notifier.dart';
 
 class AppState extends ChangeNotifier {
-  AppState(this._store, {this.calculator = const BacCalculator()})
+  AppState(this._store,
+      {this.calculator = const BacCalculator(),
+      this.notifier = const NoopLimitNotifier()})
       : _profile = _store.loadProfile(),
         _drinks = _store.loadDrinks()..sort((a, b) => b.time.compareTo(a.time)),
         _meals = _store.loadMeals()..sort((a, b) => b.time.compareTo(a.time));
 
   final LocalStore _store;
   final BacCalculator calculator;
+  final LimitNotifier notifier;
 
   Profile? _profile;
   final List<Drink> _drinks;
@@ -41,6 +45,7 @@ class AppState extends ChangeNotifier {
     _profile = profile;
     notifyListeners();
     await _store.saveProfile(profile);
+    await syncNotification();
   }
 
   Future<Drink> addDrink(double units, {DateTime? at}) async {
@@ -61,6 +66,7 @@ class AppState extends ChangeNotifier {
     _drinks.removeWhere((d) => d.id == id);
     notifyListeners();
     await _store.saveDrinks(_drinks);
+    await syncNotification();
   }
 
   Future<Meal> addMeal({DateTime? at}) async {
@@ -79,12 +85,14 @@ class AppState extends ChangeNotifier {
       ..sort((a, b) => b.time.compareTo(a.time));
     notifyListeners();
     await _store.saveMeals(_meals);
+    await syncNotification();
   }
 
   Future<void> removeMeal(String id) async {
     _meals.removeWhere((m) => m.id == id);
     notifyListeners();
     await _store.saveMeals(_meals);
+    await syncNotification();
   }
 
   Future<void> _insert(Drink drink) async {
@@ -93,5 +101,18 @@ class AppState extends ChangeNotifier {
       ..sort((a, b) => b.time.compareTo(a.time));
     notifyListeners();
     await _store.saveDrinks(_drinks);
+    await syncNotification();
+  }
+
+  /// Programme la notification « sous le seuil » si le taux estimé le
+  /// dépasse ou va le dépasser, l'annule sinon.
+  Future<void> syncNotification() async {
+    final p = _profile;
+    final at = estimate().belowLimitAt;
+    if (p == null || at == null || !at.isAfter(DateTime.now())) {
+      await notifier.cancel();
+      return;
+    }
+    await notifier.scheduleBelowLimit(at: at, limit: p.legalLimit);
   }
 }

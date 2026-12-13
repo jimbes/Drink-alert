@@ -17,10 +17,13 @@ val hasReleaseKey = keystorePropertiesFile.exists()
 
 android {
     namespace = "com.besse.drink_alert"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications demande au moins le SDK 37.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // Requis par flutter_local_notifications (notifications planifiées).
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -65,4 +68,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

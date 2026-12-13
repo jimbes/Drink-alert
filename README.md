@@ -32,6 +32,12 @@ source si Android le demande. Toutes les versions et leurs changements :
 - **Suivi** : taux actuel (g/L de sang et mg/L d'air expiré), heure de
   passage sous le seuil, heure du retour à 0, pic estimé, courbe avec
   chaque prise marquée (+1, +½) à son heure.
+- **Notification « sous le seuil »** : quand le taux estimé dépasse (ou va
+  dépasser) le seuil, une notification locale est programmée à l'heure du
+  retour sous le seuil, puis déplacée ou annulée à chaque ajout, repas ou
+  suppression. La permission est demandée au premier verre. Sur Android,
+  elle n'arrive jamais en avance mais peut arriver quelques minutes plus
+  tard si le téléphone est en veille.
 - **Historique** : consommations regroupées par soirée (une soirée court
   jusqu'à 6 h le lendemain). Glisser une ligne vers la gauche pour la supprimer.
 - **Taux en direct** : recalculé chaque seconde (interpolé entre les
@@ -191,7 +197,6 @@ test/                        tests du calcul + test du parcours complet
 
 ## Pistes suivantes
 
-- Notification à l'heure du retour sous le seuil.
 - Taille du repas (collation ou repas complet).
 - Types de boissons prédéfinis (bière, vin, cocktail) convertis en unités.
 - Polices et composants Besse finalisés.
