@@ -127,4 +127,54 @@ void main() {
       expect(b, closeTo(a, 1e-12));
     }
   });
+
+  group('mode prudent', () {
+    final drinks = [drink(0, 1), drink(0, 1)];
+    final cautious = BacCalculator.cautiousProfile(man);
+
+    test('pic proche du maximum théorique (sans élimination)', () {
+      final e = BacCalculator.cautious.estimate(
+          profile: cautious,
+          drinks: drinks,
+          now: t0.add(const Duration(minutes: 1)));
+      final max = 20 * man.bacPerGram;
+      expect(e.peak, closeTo(max, 0.02));
+      expect(
+          e.peak,
+          greaterThan(
+              calc.estimate(profile: man, drinks: drinks, now: t0).peak));
+    });
+
+    test('heure de retour sous le seuil plus tardive', () {
+      final many = [for (var i = 0; i < 6; i++) drink(i * 5, 1)];
+      final now = t0.add(const Duration(minutes: 31));
+      final normal = calc.estimate(profile: man, drinks: many, now: now);
+      final safe = BacCalculator.cautious
+          .estimate(profile: cautious, drinks: many, now: now);
+      expect(safe.belowLimitAt!.isAfter(normal.belowLimitAt!), isTrue);
+    });
+
+    test('repas ignoré', () {
+      final meals = [Meal(id: 'm', time: t0)];
+      final now = t0.add(const Duration(minutes: 1));
+      expect(
+          BacCalculator.cautious
+              .estimate(
+                  profile: cautious, drinks: drinks, meals: meals, now: now)
+              .peak,
+          closeTo(
+              BacCalculator.cautious
+                  .estimate(profile: cautious, drinks: drinks, now: now)
+                  .peak,
+              1e-9));
+    });
+
+    test('élimination du profil gardée si plus lente', () {
+      expect(
+          BacCalculator.cautiousProfile(man.copyWith(eliminationRate: 0.08))
+              .eliminationRate,
+          0.08);
+      expect(cautious.eliminationRate, 0.10);
+    });
+  });
 }

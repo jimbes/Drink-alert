@@ -78,4 +78,18 @@ void main() {
     expect(notifier.scheduledAt, isNotNull);
     expect(notifier.limit, 0.2);
   });
+
+  test('mode prudent : désactivé par défaut, notification plus tardive',
+      () async {
+    expect(state.profile!.cautiousMode, isFalse);
+    final now = DateTime.now();
+    for (var i = 0; i < 6; i++) {
+      await state.addDrink(1, at: now.subtract(Duration(minutes: 30 - i * 5)));
+    }
+    final normal = notifier.scheduledAt!;
+    await state.saveProfile(state.profile!.copyWith(cautiousMode: true));
+    expect(notifier.scheduledAt!.isAfter(normal), isTrue);
+    // Le réglage est sauvegardé.
+    expect((await LocalStore.open()).loadProfile()!.cautiousMode, isTrue);
+  });
 }

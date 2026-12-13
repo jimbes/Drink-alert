@@ -37,8 +37,12 @@ class AppState extends ChangeNotifier {
   BacEstimate estimate([DateTime? now]) {
     final p = _profile;
     if (p == null) return BacEstimate.empty;
-    return calculator.estimate(
-        profile: p, drinks: _drinks, meals: _meals, now: now ?? DateTime.now());
+    final cautious = p.cautiousMode;
+    return (cautious ? BacCalculator.cautious : calculator).estimate(
+        profile: cautious ? BacCalculator.cautiousProfile(p) : p,
+        drinks: _drinks,
+        meals: _meals,
+        now: now ?? DateTime.now());
   }
 
   Future<void> saveProfile(Profile profile) async {

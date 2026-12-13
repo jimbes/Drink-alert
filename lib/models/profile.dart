@@ -11,6 +11,7 @@ class Profile {
     this.legalLimit = defaultLegalLimit,
     this.eliminationRate = defaultEliminationRate,
     this.displayDecimals = defaultDisplayDecimals,
+    this.cautiousMode = false,
   });
 
   /// Verre standard français : 10 g d'alcool pur.
@@ -35,6 +36,9 @@ class Profile {
   final double eliminationRate;
   final int displayDecimals;
 
+  /// Mode prudent : scénario pessimiste (voir [BacCalculator.cautious]).
+  final bool cautiousMode;
+
   /// Eau corporelle totale en litres (Watson, 1980).
   double get totalBodyWater {
     switch (sex) {
@@ -58,6 +62,7 @@ class Profile {
     double? legalLimit,
     double? eliminationRate,
     int? displayDecimals,
+    bool? cautiousMode,
   }) {
     return Profile(
       sex: sex ?? this.sex,
@@ -68,6 +73,7 @@ class Profile {
       legalLimit: legalLimit ?? this.legalLimit,
       eliminationRate: eliminationRate ?? this.eliminationRate,
       displayDecimals: displayDecimals ?? this.displayDecimals,
+      cautiousMode: cautiousMode ?? this.cautiousMode,
     );
   }
 
@@ -80,6 +86,7 @@ class Profile {
         'legalLimit': legalLimit,
         'eliminationRate': eliminationRate,
         'displayDecimals': displayDecimals,
+        'cautiousMode': cautiousMode,
       };
 
   factory Profile.fromJson(Map<String, dynamic> json) => Profile(
@@ -95,5 +102,6 @@ class Profile {
             defaultEliminationRate,
         displayDecimals: (json['displayDecimals'] as num?)?.toInt() ??
             defaultDisplayDecimals,
+        cautiousMode: json['cautiousMode'] as bool? ?? false,
       );
 }

@@ -200,7 +200,8 @@ class _HeroCardState extends State<_HeroCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('MAINTENANT',
+          Text(
+              profile.cautiousMode ? 'MAINTENANT · MODE PRUDENT' : 'MAINTENANT',
               style: text.labelSmall?.copyWith(
                   color: BesseColors.textOnAccentMuted, letterSpacing: 1.4)),
           const SizedBox(height: BesseSpace.s3),

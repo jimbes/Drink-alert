@@ -9,7 +9,9 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Branche par défaut : un run en cours (qui publie une release) va au
+  # bout, le suivant attend. Ailleurs, le nouveau run remplace l'ancien.
+  cancel-in-progress: ${{ github.ref_name != github.event.repository.default_branch }}
 
 permissions:
   contents: write # création des releases GitHub

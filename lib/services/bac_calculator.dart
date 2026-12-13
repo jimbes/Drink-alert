@@ -81,6 +81,21 @@ class BacCalculator {
     this.curveStep = const Duration(minutes: 5),
   });
 
+  /// Mode prudent : absorption quasi immédiate (taux maximum théorique),
+  /// sans réduction due aux repas. À combiner avec [cautiousProfile].
+  static const cautious = BacCalculator(
+    absorptionRatePerHour: 60,
+    fedAbsorptionRatePerHour: 60,
+    fedBioavailability: 1,
+  );
+
+  /// Élimination retenue en mode prudent (bas de la plage habituelle).
+  static const double cautiousEliminationRate = 0.10;
+
+  /// Profil pour le mode prudent : élimination lente.
+  static Profile cautiousProfile(Profile p) => p.copyWith(
+      eliminationRate: math.min(p.eliminationRate, cautiousEliminationRate));
+
   /// Constante d'absorption ka (par heure). 4/h : demi-absorption en ~10 min.
   final double absorptionRatePerHour;
 
