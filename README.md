@@ -14,7 +14,8 @@ seuil légal, heure du retour à 0 et courbe de décroissance.
   permet de saisir une autre quantité ou une heure passée. Chaque ajout
   peut être annulé.
 - **Suivi** : taux actuel (g/L de sang et mg/L d'air expiré), heure de
-  passage sous le seuil, heure du retour à 0, pic estimé, courbe.
+  passage sous le seuil, heure du retour à 0, pic estimé, courbe avec
+  chaque prise marquée (+1, +½) à son heure.
 - **Historique** : consommations regroupées par soirée (une soirée court
   jusqu'à 6 h le lendemain). Glisser une ligne vers la gauche pour la supprimer.
 - **Réglages** dans le profil : grammes d'alcool par unité (10 g par défaut,

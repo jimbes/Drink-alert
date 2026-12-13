@@ -38,6 +38,28 @@ void main() {
     expect(e.soberAt!.difference(t0).inMinutes, inInclusiveRange(90, 180));
   });
 
+  test('une unité ajoutée 30 min plus tard relance la montée', () {
+    final first = [drink(0, 1)];
+    final both = [drink(0, 1), drink(30, 1)];
+    BacEstimate at(List<Drink> d, int m) => calc.estimate(
+        profile: man, drinks: d, now: t0.add(Duration(minutes: m)));
+
+    // Avant la 2e prise, rien ne change.
+    expect(at(both, 29).current, closeTo(at(first, 29).current, 1e-9));
+    // Ensuite le taux remonte au-delà du pic d'un seul verre.
+    expect(at(both, 75).current, greaterThan(at(first, 75).current * 2));
+    final e = at(both, 31);
+    expect(e.peak, greaterThan(at(first, 31).peak));
+    expect(e.peakAt!.difference(t0).inMinutes, inInclusiveRange(60, 80));
+    // Une seule courbe couvre les deux prises.
+    expect(e.curve.first.time, t0);
+    // La courbe monte de façon continue jusqu'au pic.
+    final rising = e.curve.where((p) => !p.time.isAfter(e.peakAt!)).toList();
+    for (var i = 1; i < rising.length; i++) {
+      expect(rising[i].bac, greaterThanOrEqualTo(rising[i - 1].bac));
+    }
+  });
+
   test('une demi-unité reste visible', () {
     final e = calc.estimate(
         profile: woman,

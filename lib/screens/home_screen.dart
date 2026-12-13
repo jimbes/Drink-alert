@@ -88,6 +88,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         curve: estimate.curve,
                         now: now,
                         limit: profile.legalLimit,
+                        drinks: sessionDrinks,
                       ),
                     ),
                   ),

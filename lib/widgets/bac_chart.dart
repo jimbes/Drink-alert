@@ -3,22 +3,27 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
+import '../models/drink.dart';
 import '../services/bac_calculator.dart';
 import '../theme/besse_theme.dart';
 
 /// Courbe d'alcoolémie : passé en trait plein, projection en trait clair,
-/// seuil légal en pointillés.
+/// seuil légal en pointillés, chaque prise marquée sur la courbe.
 class BacChart extends StatelessWidget {
   const BacChart({
     super.key,
     required this.curve,
     required this.now,
     required this.limit,
+    this.drinks = const [],
   });
 
   final List<BacPoint> curve;
   final DateTime now;
   final double limit;
+
+  /// Prises à marquer sur la courbe.
+  final List<Drink> drinks;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +36,9 @@ class BacChart extends StatelessWidget {
           curve: curve,
           now: now,
           limit: limit,
+          drinks: drinks,
           lineColor: b.accentInk,
+          markerBorderColor: b.surfaceCard,
           fillColor: b.accentSoft,
           gridColor: b.borderSubtle,
           limitColor: b.warning,
@@ -47,7 +54,9 @@ class _BacChartPainter extends CustomPainter {
     required this.curve,
     required this.now,
     required this.limit,
+    required this.drinks,
     required this.lineColor,
+    required this.markerBorderColor,
     required this.fillColor,
     required this.gridColor,
     required this.limitColor,
@@ -57,7 +66,9 @@ class _BacChartPainter extends CustomPainter {
   final List<BacPoint> curve;
   final DateTime now;
   final double limit;
+  final List<Drink> drinks;
   final Color lineColor;
+  final Color markerBorderColor;
   final Color fillColor;
   final Color gridColor;
   final Color limitColor;
@@ -65,12 +76,13 @@ class _BacChartPainter extends CustomPainter {
 
   static const _leftPad = 36.0;
   static const _bottomPad = 20.0;
+  static const _topPad = 18.0;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (curve.length < 2) return;
-    final plot =
-        Rect.fromLTRB(_leftPad, 6, size.width - 4, size.height - _bottomPad);
+    final plot = Rect.fromLTRB(
+        _leftPad, _topPad, size.width - 4, size.height - _bottomPad);
     final t0 = curve.first.time;
     final t1 = curve.last.time;
     final spanMin = math.max(60, t1.difference(t0).inMinutes).toDouble();
@@ -151,6 +163,28 @@ class _BacChartPainter extends CustomPainter {
     canvas.drawPath(past, stroke..color = lineColor);
     canvas.drawPath(future, stroke..color = lineColor.withValues(alpha: 0.4));
 
+    // Prises : point sur la courbe + quantité au-dessus.
+    // Les prises trop proches à l'écran sont regroupées.
+    final markers = <({double x, double y, double units})>[];
+    for (final d in [...drinks]..sort((a, b) => a.time.compareTo(b.time))) {
+      if (d.time.isBefore(t0) || d.time.isAfter(t1)) continue;
+      final o = at(d.time, _bacAt(d.time));
+      if (markers.isNotEmpty && o.dx - markers.last.x < 18) {
+        final last = markers.removeLast();
+        markers.add((x: last.x, y: last.y, units: last.units + d.units));
+      } else {
+        markers.add((x: o.dx, y: o.dy, units: d.units));
+      }
+    }
+    for (final m in markers) {
+      final o = Offset(m.x, m.y);
+      canvas.drawCircle(o, 5, Paint()..color = markerBorderColor);
+      canvas.drawCircle(o, 3.5, Paint()..color = lineColor);
+      // En haut à gauche du point : zone dégagée quand la courbe monte.
+      _label(canvas, '+${_units(m.units)}', Offset(m.x - 30, m.y - 17),
+          maxWidth: 24, bold: true);
+    }
+
     // Repère « maintenant ».
     if (!now.isBefore(t0) && !now.isAfter(t1)) {
       final current = curve.lastWhere((p) => !p.time.isAfter(now));
@@ -161,10 +195,36 @@ class _BacChartPainter extends CustomPainter {
     }
   }
 
+  /// Taux interpolé à l'instant [t] à partir des points de la courbe.
+  double _bacAt(DateTime t) {
+    for (var i = 1; i < curve.length; i++) {
+      final a = curve[i - 1];
+      final b = curve[i];
+      if (!t.isAfter(b.time)) {
+        final span = b.time.difference(a.time).inSeconds;
+        if (span <= 0) return b.bac;
+        final f = (t.difference(a.time).inSeconds / span).clamp(0.0, 1.0);
+        return a.bac + (b.bac - a.bac) * f;
+      }
+    }
+    return curve.last.bac;
+  }
+
+  static String _units(double u) => u == 0.5
+      ? '½'
+      : (u == u.roundToDouble()
+          ? u.toStringAsFixed(0)
+          : u.toStringAsFixed(1).replaceAll('.', ','));
+
   void _label(Canvas canvas, String text, Offset offset,
-      {required double maxWidth, bool center = false}) {
+      {required double maxWidth, bool center = false, bool bold = false}) {
     final tp = TextPainter(
-      text: TextSpan(text: text, style: labelStyle.copyWith(fontSize: 10)),
+      text: TextSpan(
+          text: text,
+          style: labelStyle.copyWith(
+              fontSize: 10,
+              color: bold ? lineColor : null,
+              fontWeight: bold ? FontWeight.w700 : null)),
       textDirection: TextDirection.ltr,
       textAlign: center ? TextAlign.center : TextAlign.right,
     )..layout(minWidth: maxWidth, maxWidth: maxWidth);
@@ -173,5 +233,8 @@ class _BacChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BacChartPainter old) =>
-      old.curve != curve || old.now != now || old.limit != limit;
+      old.curve != curve ||
+      old.now != now ||
+      old.limit != limit ||
+      old.drinks != drinks;
 }
