@@ -7,13 +7,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class FakeNotifier implements LimitNotifier {
   DateTime? scheduledAt;
+  DateTime? latest;
   double? limit;
   int cancels = 0;
 
   @override
   Future<void> scheduleBelowLimit(
-      {required DateTime at, required double limit}) async {
+      {required DateTime at, required double limit, DateTime? latest}) async {
     scheduledAt = at;
+    this.latest = latest;
     this.limit = limit;
   }
 
@@ -79,17 +81,21 @@ void main() {
     expect(notifier.limit, 0.2);
   });
 
-  test('mode prudent : désactivé par défaut, notification plus tardive',
-      () async {
-    expect(state.profile!.cautiousMode, isFalse);
+  test('heure au plus tard (haut de la fourchette) transmise', () async {
     final now = DateTime.now();
     for (var i = 0; i < 6; i++) {
       await state.addDrink(1, at: now.subtract(Duration(minutes: 30 - i * 5)));
     }
-    final normal = notifier.scheduledAt!;
-    await state.saveProfile(state.profile!.copyWith(cautiousMode: true));
-    expect(notifier.scheduledAt!.isAfter(normal), isTrue);
-    // Le réglage est sauvegardé.
-    expect((await LocalStore.open()).loadProfile()!.cautiousMode, isTrue);
+    expect(notifier.latest, state.upperEstimate().belowLimitAt);
+    expect(notifier.latest!.isAfter(notifier.scheduledAt!), isTrue);
+  });
+
+  test('ancien profil avec mode prudent : réglage ignoré', () {
+    final p = Profile.fromJson({
+      ...const Profile(sex: Sex.female, age: 40, heightCm: 165, weightKg: 60)
+          .toJson(),
+      'cautiousMode': true,
+    });
+    expect(p.toJson().containsKey('cautiousMode'), isFalse);
   });
 }

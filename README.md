@@ -44,11 +44,15 @@ source si Android le demande. Toutes les versions et leurs changements :
   minutes de la simulation), avec 2, 3 ou 4 décimales au choix (3 par
   défaut). Le seuil est affiché en g/L de sang et en mg/L d'air expiré
   (0,5 g/L = 0,25 mg/L).
-- **Mode prudent** (désactivé par défaut, dans le profil) : scénario
-  pessimiste, avec tout l'alcool compté comme absorbé immédiatement (taux
-  maximum théorique), effet des repas ignoré et élimination lente
-  (0,10 g/L/h). L'écran de suivi l'indique (« MODE PRUDENT ») et la
-  notification suit ce scénario.
+- **Fourchette** : sous le taux réaliste, l'écran affiche « jusqu'à » le
+  haut de la fourchette, par exemple « 0,270 g/L, jusqu'à 0,380 ». Ce
+  scénario haut compte tout l'alcool comme absorbé immédiatement (taux
+  maximum théorique), ignore l'effet des repas et suppose une élimination
+  lente (0,10 g/L/h). Les heures « sous le seuil » et « retour à 0 »
+  indiquent aussi « au plus tard », le graphique le montre en zone claire et
+  la notification le rappelle. Le statut signale « Peut-être au-dessus du
+  seuil » quand seul le haut de la fourchette le dépasse. Aucun réglage :
+  les deux valeurs sont toujours visibles.
 - **Réglages** dans le profil : grammes d'alcool par unité (10 g par défaut,
   verre standard en France), seuil légal (0,5 ou 0,2 g/L), vitesse
   d'élimination (0,15 g/L/h par défaut).

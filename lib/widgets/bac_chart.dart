@@ -16,11 +16,15 @@ class BacChart extends StatelessWidget {
     required this.curve,
     required this.now,
     required this.limit,
+    this.upperCurve = const [],
     this.drinks = const [],
     this.meals = const [],
   });
 
   final List<BacPoint> curve;
+
+  /// Haut de la fourchette, dessiné en zone claire derrière la courbe.
+  final List<BacPoint> upperCurve;
   final DateTime now;
   final double limit;
 
@@ -39,6 +43,7 @@ class BacChart extends StatelessWidget {
         size: Size.infinite,
         painter: _BacChartPainter(
           curve: curve,
+          upperCurve: upperCurve,
           now: now,
           limit: limit,
           drinks: drinks,
@@ -58,6 +63,7 @@ class BacChart extends StatelessWidget {
 class _BacChartPainter extends CustomPainter {
   _BacChartPainter({
     required this.curve,
+    required this.upperCurve,
     required this.now,
     required this.limit,
     required this.drinks,
@@ -71,6 +77,7 @@ class _BacChartPainter extends CustomPainter {
   });
 
   final List<BacPoint> curve;
+  final List<BacPoint> upperCurve;
   final DateTime now;
   final double limit;
   final List<Drink> drinks;
@@ -93,8 +100,14 @@ class _BacChartPainter extends CustomPainter {
         _leftPad, _topPad, size.width - 4, size.height - _bottomPad);
     final t0 = curve.first.time;
     final t1 = curve.last.time;
-    final spanMin = math.max(60, t1.difference(t0).inMinutes).toDouble();
-    final maxBac = curve.map((p) => p.bac).fold<double>(limit, math.max);
+    // Le haut de la fourchette commence au même instant et peut finir
+    // plus tard : l'axe va jusqu'à son retour à 0.
+    final upper = upperCurve.where((p) => !p.time.isBefore(t0)).toList();
+    final tEnd =
+        upper.isNotEmpty && upper.last.time.isAfter(t1) ? upper.last.time : t1;
+    final spanMin = math.max(60, tEnd.difference(t0).inMinutes).toDouble();
+    final maxBac =
+        [...curve, ...upper].map((p) => p.bac).fold<double>(limit, math.max);
     final yMax = (maxBac * 1.15 * 10).ceil() / 10;
 
     Offset at(DateTime t, double bac) => Offset(
@@ -135,6 +148,26 @@ class _BacChartPainter extends CustomPainter {
     for (double x = plot.left; x < plot.right; x += 8) {
       canvas.drawLine(
           Offset(x, ly), Offset(math.min(x + 4, plot.right), ly), dash);
+    }
+
+    // Fourchette : zone claire jusqu'au scénario haut.
+    if (upper.length >= 2) {
+      final top = Path();
+      for (var i = 0; i < upper.length; i++) {
+        final o = at(upper[i].time, upper[i].bac);
+        i == 0 ? top.moveTo(o.dx, o.dy) : top.lineTo(o.dx, o.dy);
+      }
+      final area = Path.from(top)
+        ..lineTo(at(upper.last.time, 0).dx, plot.bottom)
+        ..lineTo(at(upper.first.time, 0).dx, plot.bottom)
+        ..close();
+      canvas.drawPath(area, Paint()..color = lineColor.withValues(alpha: 0.08));
+      canvas.drawPath(
+          top,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1
+            ..color = lineColor.withValues(alpha: 0.25));
     }
 
     // Courbe : passé / futur.
@@ -277,6 +310,7 @@ class _BacChartPainter extends CustomPainter {
   @override
   bool shouldRepaint(_BacChartPainter old) =>
       old.curve != curve ||
+      old.upperCurve != upperCurve ||
       old.now != now ||
       old.limit != limit ||
       old.drinks != drinks ||

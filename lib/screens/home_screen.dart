@@ -69,7 +69,12 @@ class _HomeScreenState extends State<HomeScreen> {
     final profile = state.profile!;
     final now = DateTime.now();
     final estimate = state.estimate(now);
-    final sessionStart = estimate.isActive ? estimate.curve.first.time : now;
+    final upper = state.upperEstimate(now);
+    // Le scénario haut dure au moins autant : il délimite la soirée.
+    final sessionStart = upper.isActive
+        ? upper.curve.first.time
+        : (estimate.isActive ? estimate.curve.first.time : now);
+    final active = estimate.isActive || upper.isActive;
     final sessionDrinks =
         state.drinks.where((d) => !d.time.isBefore(sessionStart)).toList();
     // Les repas qui précèdent la soirée comptent aussi.
@@ -88,32 +93,47 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 _HeroCard(state: state),
                 const SizedBox(height: BesseSpace.s6),
-                if (estimate.isActive) ...[
+                if (active) ...[
                   _TimesCard(
                       estimate: estimate,
+                      upper: upper,
                       limit: profile.legalLimit,
                       now: now,
                       decimals: profile.displayDecimals),
                   const SizedBox(height: BesseSpace.s6),
+                ],
+                if (estimate.isActive) ...[
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(BesseSpace.s6),
-                      child: BacChart(
-                        curve: estimate.curve,
-                        now: now,
-                        limit: profile.legalLimit,
-                        drinks: sessionDrinks,
-                        meals: sessionMeals,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          BacChart(
+                            curve: estimate.curve,
+                            upperCurve: upper.curve,
+                            now: now,
+                            limit: profile.legalLimit,
+                            drinks: sessionDrinks,
+                            meals: sessionMeals,
+                          ),
+                          const SizedBox(height: BesseSpace.s3),
+                          Text(
+                            'Zone claire : jusqu\'où le taux peut aller si '
+                            'l\'alcool passe d\'un coup dans le sang et '
+                            's\'élimine lentement.',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
                       ),
                     ),
                   ),
                   const SizedBox(height: BesseSpace.s6),
                 ],
-                if (estimate.isActive || sessionMeals.isNotEmpty) ...[
+                if (active || sessionMeals.isNotEmpty) ...[
                   _SessionEntries(
                     entries: mergeEntries(
-                        estimate.isActive ? sessionDrinks : const [],
-                        sessionMeals),
+                        active ? sessionDrinks : const [], sessionMeals),
                     state: state,
                   ),
                   const SizedBox(height: BesseSpace.s6),
@@ -173,7 +193,12 @@ class _HeroCardState extends State<_HeroCard> {
     final decimals = profile.displayDecimals;
     final now = DateTime.now();
     final estimate = widget.state.estimate(now);
+    final upper = widget.state.upperEstimate(now);
     final above = estimate.current > limit;
+    final value = formatBac(estimate.current, decimals: decimals);
+    final upperValue = formatBac(upper.current, decimals: decimals);
+    // « jusqu'à » seulement s'il se distingue à l'affichage.
+    final showUpper = upper.current > estimate.current && upperValue != value;
     final rising = estimate.peakAt != null &&
         estimate.peakAt!.isAfter(now) &&
         estimate.peak > estimate.current;
@@ -181,12 +206,16 @@ class _HeroCardState extends State<_HeroCard> {
         !estimate.isActive ? '' : (rising ? ' · en hausse' : ' · en baisse');
 
     final String status;
-    if (!estimate.isActive) {
+    final warn =
+        above || estimate.belowLimitAt != null || upper.current > limit;
+    if (!estimate.isActive && !upper.isActive) {
       status = 'Aucun alcool estimé';
     } else if (above) {
       status = 'Au-dessus du seuil de ${formatLimit(limit)}';
     } else if (estimate.belowLimitAt != null) {
       status = 'Va dépasser le seuil de ${formatLimit(limit)}';
+    } else if (upper.current > limit) {
+      status = 'Peut-être au-dessus du seuil de ${formatLimit(limit)}';
     } else {
       status = 'Sous le seuil de ${formatLimit(limit)}';
     }
@@ -200,8 +229,7 @@ class _HeroCardState extends State<_HeroCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-              profile.cautiousMode ? 'MAINTENANT · MODE PRUDENT' : 'MAINTENANT',
+          Text('MAINTENANT',
               style: text.labelSmall?.copyWith(
                   color: BesseColors.textOnAccentMuted, letterSpacing: 1.4)),
           const SizedBox(height: BesseSpace.s3),
@@ -209,7 +237,7 @@ class _HeroCardState extends State<_HeroCard> {
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
-              formatBac(estimate.current, decimals: decimals),
+              value,
               key: const Key('currentBac'),
               style: text.displayMedium?.copyWith(
                 color: BesseColors.textOnAccent,
@@ -218,6 +246,15 @@ class _HeroCardState extends State<_HeroCard> {
               ),
             ),
           ),
+          if (showUpper)
+            Text(
+              'jusqu\'à $upperValue',
+              key: const Key('upperBac'),
+              style: text.titleMedium?.copyWith(
+                color: BesseColors.textOnAccent,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
           const SizedBox(height: BesseSpace.s1),
           Text(
             '${formatBreath(estimate.current, decimals: decimals)}$trend',
@@ -231,7 +268,7 @@ class _HeroCardState extends State<_HeroCard> {
             padding: const EdgeInsets.symmetric(
                 horizontal: BesseSpace.s4, vertical: BesseSpace.s2),
             decoration: BoxDecoration(
-              color: above || estimate.belowLimitAt != null
+              color: warn
                   ? b.warning
                   : BesseColors.textOnAccent.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(999),
@@ -249,10 +286,12 @@ class _HeroCardState extends State<_HeroCard> {
 class _TimesCard extends StatelessWidget {
   const _TimesCard(
       {required this.estimate,
+      required this.upper,
       required this.limit,
       required this.now,
       required this.decimals});
   final BacEstimate estimate;
+  final BacEstimate upper;
   final double limit;
   final DateTime now;
   final int decimals;
@@ -260,21 +299,40 @@ class _TimesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = <Widget>[];
+    final limitLabel = 'Sous ${formatBac(limit)}';
     if (estimate.belowLimitAt != null) {
       rows.add(_TimeRow(
-        label: 'Sous ${formatBac(limit)}',
+        label: limitLabel,
         time: estimate.belowLimitAt!,
+        latest: upper.belowLimitAt,
+        now: now,
+        emphasize: true,
+      ));
+    } else if (upper.belowLimitAt != null) {
+      rows.add(_TimeRow(
+        label: '$limitLabel au plus tard',
+        time: upper.belowLimitAt!,
         now: now,
         emphasize: true,
       ));
     }
     if (estimate.soberAt != null) {
-      rows.add(
-          _TimeRow(label: 'Retour à 0', time: estimate.soberAt!, now: now));
+      rows.add(_TimeRow(
+          label: 'Retour à 0',
+          time: estimate.soberAt!,
+          latest: upper.soberAt,
+          now: now));
+    } else if (upper.soberAt != null) {
+      rows.add(_TimeRow(
+          label: 'Retour à 0 au plus tard', time: upper.soberAt!, now: now));
     }
     if (estimate.peakAt != null) {
+      final peak = formatBac(estimate.peak, decimals: decimals);
+      final upperPeak = formatBac(upper.peak, decimals: decimals);
       rows.add(_TimeRow(
-        label: 'Pic ${formatBac(estimate.peak, decimals: decimals)}',
+        label: upper.peak > estimate.peak && upperPeak != peak
+            ? 'Pic $peak\n(jusqu\'à $upperPeak)'
+            : 'Pic $peak',
         time: estimate.peakAt!,
         now: now,
       ));
@@ -297,17 +355,25 @@ class _TimeRow extends StatelessWidget {
     required this.label,
     required this.time,
     required this.now,
+    this.latest,
     this.emphasize = false,
   });
   final String label;
   final DateTime time;
   final DateTime now;
+
+  /// Heure du haut de la fourchette, affichée si nettement plus tardive.
+  final DateTime? latest;
   final bool emphasize;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final remaining = time.difference(now);
+    final late =
+        latest != null && latest!.difference(time) >= const Duration(minutes: 5)
+            ? latest
+            : null;
     return Padding(
       padding: const EdgeInsets.symmetric(
           horizontal: BesseSpace.s6, vertical: BesseSpace.s4),
@@ -325,6 +391,9 @@ class _TimeRow extends StatelessWidget {
                     : 'dans ${formatDuration(remaining)}',
                 style: text.bodySmall,
               ),
+              if (late != null)
+                Text('au plus tard ${formatTime(late, reference: now)}',
+                    style: text.bodySmall),
             ],
           ),
         ],

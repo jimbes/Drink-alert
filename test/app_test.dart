@@ -57,6 +57,10 @@ void main() {
     expect(state.meals, hasLength(1));
     expect(state.estimate().peak, lessThan(before));
     expect((await LocalStore.open()).loadMeals(), hasLength(1));
+    // Fourchette : le haut est affiché sous le taux réaliste.
+    expect(find.byKey(const Key('upperBac')), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('En cours'), 200,
+        scrollable: find.byType(Scrollable).first);
     expect(find.text('En cours'), findsOneWidget);
     expect((await LocalStore.open()).loadDrinks(), hasLength(2));
     await tester.pump(const Duration(seconds: 5));

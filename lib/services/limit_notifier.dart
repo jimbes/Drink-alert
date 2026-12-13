@@ -9,8 +9,9 @@ import '../utils/format.dart';
 /// Prévient l'utilisateur quand son taux estimé repasse sous le seuil.
 abstract class LimitNotifier {
   /// Programme (ou reprogramme) la notification à [at].
+  /// [latest] : heure du haut de la fourchette, rappelée dans le texte.
   Future<void> scheduleBelowLimit(
-      {required DateTime at, required double limit});
+      {required DateTime at, required double limit, DateTime? latest});
 
   /// Annule la notification programmée.
   Future<void> cancel();
@@ -22,7 +23,7 @@ class NoopLimitNotifier implements LimitNotifier {
 
   @override
   Future<void> scheduleBelowLimit(
-      {required DateTime at, required double limit}) async {}
+      {required DateTime at, required double limit, DateTime? latest}) async {}
 
   @override
   Future<void> cancel() async {}
@@ -82,7 +83,11 @@ class LocalLimitNotifier implements LimitNotifier {
 
   @override
   Future<void> scheduleBelowLimit(
-      {required DateTime at, required double limit}) async {
+      {required DateTime at, required double limit, DateTime? latest}) async {
+    // Haut de la fourchette, si plus tardif.
+    final range = latest != null && latest.isAfter(at)
+        ? 'Au plus tard : ${formatTime(latest, reference: at)}. '
+        : '';
     try {
       await _askPermissionOnce();
       await _plugin.cancel(id: _id);
@@ -91,6 +96,7 @@ class LocalLimitNotifier implements LimitNotifier {
         scheduledDate: tz.TZDateTime.from(at, tz.local),
         title: 'Sous le seuil légal',
         body: 'Alcoolémie estimée sous ${formatLimit(limit)}. '
+            '$range'
             'C\'est une estimation : en cas de doute, ne prenez pas le volant.',
         notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(

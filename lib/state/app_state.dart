@@ -34,12 +34,21 @@ class AppState extends ChangeNotifier {
 
   bool isFed(Drink d) => calculator.isFed(d.time, _meals);
 
-  BacEstimate estimate([DateTime? now]) {
+  /// Estimation réaliste (absorption progressive, effet des repas,
+  /// élimination du profil).
+  BacEstimate estimate([DateTime? now]) => _estimate(calculator, now);
+
+  /// Haut de la fourchette : absorption immédiate, repas ignorés,
+  /// élimination lente ([BacCalculator.upper]). Le taux réel a peu de
+  /// chances de dépasser ce scénario.
+  BacEstimate upperEstimate([DateTime? now]) =>
+      _estimate(BacCalculator.upper, now, upper: true);
+
+  BacEstimate _estimate(BacCalculator c, DateTime? now, {bool upper = false}) {
     final p = _profile;
     if (p == null) return BacEstimate.empty;
-    final cautious = p.cautiousMode;
-    return (cautious ? BacCalculator.cautious : calculator).estimate(
-        profile: cautious ? BacCalculator.cautiousProfile(p) : p,
+    return c.estimate(
+        profile: upper ? BacCalculator.upperProfile(p) : p,
         drinks: _drinks,
         meals: _meals,
         now: now ?? DateTime.now());
@@ -112,11 +121,13 @@ class AppState extends ChangeNotifier {
   /// dépasse ou va le dépasser, l'annule sinon.
   Future<void> syncNotification() async {
     final p = _profile;
-    final at = estimate().belowLimitAt;
-    if (p == null || at == null || !at.isAfter(DateTime.now())) {
+    final now = DateTime.now();
+    final at = estimate(now).belowLimitAt;
+    if (p == null || at == null || !at.isAfter(now)) {
       await notifier.cancel();
       return;
     }
-    await notifier.scheduleBelowLimit(at: at, limit: p.legalLimit);
+    await notifier.scheduleBelowLimit(
+        at: at, limit: p.legalLimit, latest: upperEstimate(now).belowLimitAt);
   }
 }

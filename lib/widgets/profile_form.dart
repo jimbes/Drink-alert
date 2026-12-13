@@ -26,7 +26,6 @@ class _ProfileFormState extends State<ProfileForm> {
   final _formKey = GlobalKey<FormState>();
   late Sex? _sex = widget.initial?.sex;
   late double _limit = widget.initial?.legalLimit ?? Profile.defaultLegalLimit;
-  late bool _cautious = widget.initial?.cautiousMode ?? false;
   late int _decimals =
       widget.initial?.displayDecimals ?? Profile.defaultDisplayDecimals;
   late final _age = TextEditingController(text: _str(widget.initial?.age));
@@ -82,7 +81,6 @@ class _ProfileFormState extends State<ProfileForm> {
       legalLimit: _limit,
       eliminationRate: _parse(_elimination.text)!,
       displayDecimals: _decimals,
-      cautiousMode: _cautious,
     ));
   }
 
@@ -191,19 +189,6 @@ class _ProfileFormState extends State<ProfileForm> {
             validator: _range(0.05, 0.3, 'g/L/h'),
           ),
           const SizedBox(height: BesseSpace.s8),
-          SwitchListTile(
-            key: const Key('cautiousMode'),
-            contentPadding: EdgeInsets.zero,
-            title: Text('Mode prudent', style: text.labelLarge),
-            subtitle: const Text(
-                'Scénario pessimiste : tout l\'alcool est compté comme absorbé '
-                'immédiatement, l\'effet des repas est ignoré et l\'élimination '
-                'est lente (0,10 g/L/h). Taux plus élevés, heures de retour '
-                'sous le seuil plus tardives.'),
-            value: _cautious,
-            onChanged: (v) => setState(() => _cautious = v),
-          ),
-          const SizedBox(height: BesseSpace.s6),
           Text('Précision du taux affiché', style: text.labelLarge),
           const SizedBox(height: BesseSpace.s3),
           SegmentedButton<int>(
