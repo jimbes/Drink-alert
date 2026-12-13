@@ -76,7 +76,7 @@ class _BacChartPainter extends CustomPainter {
 
   static const _leftPad = 36.0;
   static const _bottomPad = 20.0;
-  static const _topPad = 18.0;
+  static const _topPad = 24.0;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -176,13 +176,18 @@ class _BacChartPainter extends CustomPainter {
         markers.add((x: o.dx, y: o.dy, units: d.units));
       }
     }
+    // Quantité dans la bande au-dessus du graphique, reliée au point
+    // par un trait fin : elle ne chevauche jamais la courbe.
+    final guide = Paint()
+      ..color = gridColor
+      ..strokeWidth = 1;
     for (final m in markers) {
       final o = Offset(m.x, m.y);
+      canvas.drawLine(Offset(m.x, plot.top - 6), o, guide);
       canvas.drawCircle(o, 5, Paint()..color = markerBorderColor);
       canvas.drawCircle(o, 3.5, Paint()..color = lineColor);
-      // En haut à gauche du point : zone dégagée quand la courbe monte.
-      _label(canvas, '+${_units(m.units)}', Offset(m.x - 30, m.y - 17),
-          maxWidth: 24, bold: true);
+      _label(canvas, '+${_units(m.units)}', Offset(m.x - 14, 0),
+          maxWidth: 28, center: true, bold: true);
     }
 
     // Repère « maintenant ».

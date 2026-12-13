@@ -53,7 +53,10 @@ class BacEstimate {
 /// Estimation de l'alcoolémie par la formule de Watson.
 ///
 /// Modèle :
-/// - chaque verre est absorbé linéairement sur [absorption] ;
+/// - chaque verre est absorbé selon une cinétique d'ordre 1 : rapide juste
+///   après la prise, puis de plus en plus lente ([absorptionRatePerHour],
+///   environ 95 % absorbé en 45 min). Une nouvelle prise fait donc remonter
+///   le taux immédiatement, même pendant la phase de baisse ;
 /// - l'alcool absorbé se répartit dans l'eau corporelle (Watson) ;
 /// - l'élimination suit une cinétique de Michaelis-Menten : quasi constante
 ///   à [Profile.eliminationRate] g/L par heure dès que le taux dépasse
@@ -62,13 +65,14 @@ class BacEstimate {
 /// Résultat indicatif : il ne remplace pas un éthylotest.
 class BacCalculator {
   const BacCalculator({
-    this.absorption = const Duration(minutes: 45),
+    this.absorptionRatePerHour = 4.0,
     this.km = 0.05,
     this.lookBack = const Duration(hours: 48),
     this.curveStep = const Duration(minutes: 5),
   });
 
-  final Duration absorption;
+  /// Constante d'absorption ka (par heure). 4/h : demi-absorption en ~10 min.
+  final double absorptionRatePerHour;
 
   /// Constante de Michaelis (g/L).
   final double km;
@@ -92,7 +96,9 @@ class BacCalculator {
       ..sort((a, b) => a.start.compareTo(b.start));
     if (relevant.isEmpty) return BacEstimate.empty;
 
-    final absMin = math.max(1, absorption.inMinutes);
+    final ka = absorptionRatePerHour / 60; // par minute
+    // Au-delà, il reste moins de 0,1 % de la dose à absorber.
+    final absorptionWindow = (math.log(1000) / ka).ceil();
     final vmaxPerMinute = profile.eliminationRate / 60;
     final bacPerGram = profile.bacPerGram;
     final start = relevant.first.start;
@@ -114,8 +120,11 @@ class BacCalculator {
       double added = 0;
       for (final d in relevant) {
         final elapsed = t.difference(d.start).inMinutes;
-        if (elapsed >= 0 && elapsed < absMin) {
-          added += d.units * profile.gramsPerUnit / absMin * bacPerGram;
+        if (elapsed >= 0 && elapsed < absorptionWindow) {
+          final dose = d.units * profile.gramsPerUnit * bacPerGram;
+          // Part de la dose absorbée pendant cette minute.
+          added +=
+              dose * (math.exp(-ka * elapsed) - math.exp(-ka * (elapsed + 1)));
         }
       }
       final absorbing = added > 0;

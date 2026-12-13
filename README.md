@@ -30,12 +30,13 @@ seuil légal, heure du retour à 0 et courbe de décroissance.
 1. **Eau corporelle totale (Watson)**
    - homme : `2,447 − 0,09516 × âge + 0,1074 × taille + 0,3362 × poids`
    - femme : `−2,097 + 0,1069 × taille + 0,2466 × poids`
-2. **Apport** : `grammes × 0,8 / eau corporelle` (g/L de sang), absorbé
-   linéairement sur 45 min après chaque verre.
+2. **Apport** : `grammes × 0,8 / eau corporelle` (g/L de sang). Chaque verre
+   est absorbé selon une cinétique d'ordre 1 (ka = 4/h) : la moitié en
+   ~10 min, ~95 % en 45 min. Une prise faite pendant la baisse fait donc
+   remonter la courbe immédiatement, même pour une demi-unité.
 3. **Élimination** de type Michaelis-Menten : environ 0,15 g/L/h au-dessus
    de 0,2 g/L, plus lente près de 0 (Km = 0,05 g/L). Avec une élimination
-   strictement linéaire, une demi-unité bue lentement n'apparaîtrait jamais
-   sur la courbe.
+   strictement linéaire, une petite dose disparaîtrait de la courbe.
 
 ## Design
 

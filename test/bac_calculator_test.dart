@@ -32,7 +32,7 @@ void main() {
     final e = calc.estimate(
         profile: man, drinks: drinks, now: t0.add(const Duration(minutes: 1)));
     expect(e.peak, inInclusiveRange(0.10, 0.18));
-    expect(e.peakAt!.difference(t0).inMinutes, inInclusiveRange(30, 45));
+    expect(e.peakAt!.difference(t0).inMinutes, inInclusiveRange(20, 45));
     expect(e.belowLimitAt, isNull);
     expect(e.soberAt, isNotNull);
     expect(e.soberAt!.difference(t0).inMinutes, inInclusiveRange(90, 180));
@@ -50,7 +50,7 @@ void main() {
     expect(at(both, 75).current, greaterThan(at(first, 75).current * 2));
     final e = at(both, 31);
     expect(e.peak, greaterThan(at(first, 31).peak));
-    expect(e.peakAt!.difference(t0).inMinutes, inInclusiveRange(60, 80));
+    expect(e.peakAt!.difference(t0).inMinutes, inInclusiveRange(45, 80));
     // Une seule courbe couvre les deux prises.
     expect(e.curve.first.time, t0);
     // La courbe monte de façon continue jusqu'au pic.
@@ -59,6 +59,36 @@ void main() {
       expect(rising[i].bac, greaterThanOrEqualTo(rising[i - 1].bac));
     }
   });
+
+  for (final second in [1.0, 0.5]) {
+    test('prise de $second u après 2 h : baisse puis remontée', () {
+      final drinks = [drink(0, 3), drink(120, second)];
+      double bacAt(int m) => calc
+          .estimate(
+              profile: man,
+              drinks: drinks
+                  .where((d) => !d.time.isAfter(t0.add(Duration(minutes: m))))
+                  .toList(),
+              now: t0.add(Duration(minutes: m)))
+          .current;
+
+      // La première dose est en baisse avant la 2e prise.
+      expect(bacAt(119), lessThan(bacAt(90)));
+      // La 2e prise fait remonter le taux.
+      expect(bacAt(135), greaterThan(bacAt(120)));
+      // Une seule courbe, qui contient la baisse puis la remontée.
+      final e = calc.estimate(
+          profile: man,
+          drinks: drinks,
+          now: t0.add(const Duration(minutes: 125)));
+      expect(e.curve.first.time, t0);
+      final at = {
+        for (final p in e.curve) p.time.difference(t0).inMinutes: p.bac
+      };
+      expect(at[120]!, lessThan(at[90]!));
+      expect(at[135]!, greaterThan(at[120]!));
+    });
+  }
 
   test('une demi-unité reste visible', () {
     final e = calc.estimate(
