@@ -2,16 +2,16 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../models/drink.dart';
 import '../services/bac_calculator.dart';
 import '../state/app_scope.dart';
 import '../state/app_state.dart';
+import '../models/drink.dart';
 import '../theme/besse_theme.dart';
 import '../theme/besse_tokens.dart';
 import '../utils/format.dart';
 import '../widgets/add_drink_sheet.dart';
 import '../widgets/bac_chart.dart';
-import 'history_screen.dart' show deleteWithUndo;
+import '../widgets/entry_tiles.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -48,11 +48,27 @@ class _HomeScreenState extends State<HomeScreen> {
       ));
   }
 
+  Future<void> _addMeal(AppState state, {DateTime? at}) async {
+    final meal = await state.addMeal(at: at);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: const Text('Repas ajouté'),
+        action: SnackBarAction(
+            label: 'Annuler', onPressed: () => state.removeMeal(meal.id)),
+      ));
+  }
+
   Future<void> _addCustom(AppState state) async {
     final entry = await showAddDrinkSheet(context,
         gramsPerUnit: state.profile!.gramsPerUnit);
     if (entry == null) return;
-    await _add(state, entry.units, at: entry.time);
+    if (entry.meal) {
+      await _addMeal(state, at: entry.time);
+    } else {
+      await _add(state, entry.units, at: entry.time);
+    }
   }
 
   @override
@@ -61,11 +77,14 @@ class _HomeScreenState extends State<HomeScreen> {
     final profile = state.profile!;
     final now = DateTime.now();
     final estimate = state.estimate(now);
-    final sessionDrinks = estimate.isActive
-        ? state.drinks
-            .where((d) => !d.time.isBefore(estimate.curve.first.time))
-            .toList()
-        : const <Drink>[];
+    final sessionStart = estimate.isActive ? estimate.curve.first.time : now;
+    final sessionDrinks =
+        state.drinks.where((d) => !d.time.isBefore(sessionStart)).toList();
+    // Les repas qui précèdent la soirée comptent aussi.
+    final sessionMeals = state.meals
+        .where((m) =>
+            m.time.isAfter(sessionStart.subtract(state.calculator.mealEffect)))
+        .toList();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Alcoolémie')),
@@ -89,11 +108,19 @@ class _HomeScreenState extends State<HomeScreen> {
                         now: now,
                         limit: profile.legalLimit,
                         drinks: sessionDrinks,
+                        meals: sessionMeals,
                       ),
                     ),
                   ),
                   const SizedBox(height: BesseSpace.s6),
-                  _SessionDrinks(drinks: sessionDrinks, state: state),
+                ],
+                if (estimate.isActive || sessionMeals.isNotEmpty) ...[
+                  _SessionEntries(
+                    entries: mergeEntries(
+                        estimate.isActive ? sessionDrinks : const [],
+                        sessionMeals),
+                    state: state,
+                  ),
                   const SizedBox(height: BesseSpace.s6),
                 ],
                 Text(
@@ -108,6 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
           _AddBar(
             onAddOne: () => _add(state, 1),
             onAddHalf: () => _add(state, 0.5),
+            onMeal: () => _addMeal(state),
             onCustom: () => _addCustom(state),
           ),
         ],
@@ -269,15 +297,16 @@ class _TimeRow extends StatelessWidget {
   }
 }
 
-class _SessionDrinks extends StatelessWidget {
-  const _SessionDrinks({required this.drinks, required this.state});
-  final List<Drink> drinks;
+class _SessionEntries extends StatelessWidget {
+  const _SessionEntries({required this.entries, required this.state});
+  final List<Object> entries;
   final AppState state;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final total = drinks.fold<double>(0, (s, d) => s + d.units);
+    final total =
+        entries.whereType<Drink>().fold<double>(0, (s, d) => s + d.units);
     return Card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -292,22 +321,8 @@ class _SessionDrinks extends StatelessWidget {
               ],
             ),
           ),
-          for (final d in drinks)
-            ListTile(
-              dense: true,
-              title: Text(unitsLabel(d.units)),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(formatTime(d.time), style: text.titleSmall),
-                  IconButton(
-                    tooltip: 'Supprimer',
-                    icon: const Icon(Icons.close, size: 20),
-                    onPressed: () => deleteWithUndo(context, state, d),
-                  ),
-                ],
-              ),
-            ),
+          for (final e in entries)
+            EntryTile(entry: e, state: state, dense: true),
         ],
       ),
     );
@@ -318,10 +333,12 @@ class _AddBar extends StatelessWidget {
   const _AddBar({
     required this.onAddOne,
     required this.onAddHalf,
+    required this.onMeal,
     required this.onCustom,
   });
   final VoidCallback onAddOne;
   final VoidCallback onAddHalf;
+  final VoidCallback onMeal;
   final VoidCallback onCustom;
 
   @override
@@ -358,7 +375,18 @@ class _AddBar extends StatelessWidget {
             width: BesseSpace.controlHeight,
             height: BesseSpace.controlHeight,
             child: IconButton.outlined(
-              tooltip: 'Autre quantité ou heure',
+              key: const Key('addMeal'),
+              tooltip: 'Repas',
+              onPressed: onMeal,
+              icon: const Icon(Icons.restaurant),
+            ),
+          ),
+          const SizedBox(width: BesseSpace.s3),
+          SizedBox(
+            width: BesseSpace.controlHeight,
+            height: BesseSpace.controlHeight,
+            child: IconButton.outlined(
+              tooltip: 'Autre quantité, heure ou repas passé',
               onPressed: onCustom,
               icon: const Icon(Icons.more_time),
             ),

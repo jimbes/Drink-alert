@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../models/drink.dart';
+import '../models/meal.dart';
 import '../models/profile.dart';
 
 class BacPoint {
@@ -57,6 +58,10 @@ class BacEstimate {
 ///   après la prise, puis de plus en plus lente ([absorptionRatePerHour],
 ///   environ 95 % absorbé en 45 min). Une nouvelle prise fait donc remonter
 ///   le taux immédiatement, même pendant la phase de baisse ;
+/// - un verre pris pendant un repas (repas dans les [mealEffect] qui
+///   précèdent, ou au plus [mealGrace] après) est absorbé plus lentement
+///   ([fedAbsorptionRatePerHour]) et en partie dégradé avant d'atteindre le
+///   sang ([fedBioavailability]) : pic plus bas et plus tardif ;
 /// - l'alcool absorbé se répartit dans l'eau corporelle (Watson) ;
 /// - l'élimination suit une cinétique de Michaelis-Menten : quasi constante
 ///   à [Profile.eliminationRate] g/L par heure dès que le taux dépasse
@@ -66,6 +71,10 @@ class BacEstimate {
 class BacCalculator {
   const BacCalculator({
     this.absorptionRatePerHour = 4.0,
+    this.fedAbsorptionRatePerHour = 1.5,
+    this.fedBioavailability = 0.85,
+    this.mealEffect = const Duration(hours: 3),
+    this.mealGrace = const Duration(minutes: 30),
     this.km = 0.05,
     this.lookBack = const Duration(hours: 48),
     this.curveStep = const Duration(minutes: 5),
@@ -73,6 +82,19 @@ class BacCalculator {
 
   /// Constante d'absorption ka (par heure). 4/h : demi-absorption en ~10 min.
   final double absorptionRatePerHour;
+
+  /// ka pendant un repas : demi-absorption en ~28 min, ~95 % en 2 h.
+  final double fedAbsorptionRatePerHour;
+
+  /// Part de l'alcool qui atteint le sang pendant un repas (le reste est
+  /// dégradé dans l'estomac et le foie avant).
+  final double fedBioavailability;
+
+  /// Durée pendant laquelle un repas ralentit l'absorption.
+  final Duration mealEffect;
+
+  /// Un repas pris peu après le verre compte encore.
+  final Duration mealGrace;
 
   /// Constante de Michaelis (g/L).
   final double km;
@@ -85,20 +107,28 @@ class BacCalculator {
   BacEstimate estimate({
     required Profile profile,
     required List<Drink> drinks,
+    List<Meal> meals = const [],
     required DateTime now,
   }) {
     final nowMin = _floorToMinute(now);
     final relevant = drinks
         .where((d) =>
             !d.time.isBefore(nowMin.subtract(lookBack)) && !d.time.isAfter(now))
-        .map((d) => (start: _floorToMinute(d.time), units: d.units))
-        .toList()
+        .map((d) {
+      final fed = isFed(d.time, meals);
+      final ka = (fed ? fedAbsorptionRatePerHour : absorptionRatePerHour) /
+          60; // par minute
+      return (
+        start: _floorToMinute(d.time),
+        units: d.units * (fed ? fedBioavailability : 1),
+        ka: ka,
+        // Au-delà, il reste moins de 0,1 % de la dose à absorber.
+        window: (math.log(1000) / ka).ceil(),
+      );
+    }).toList()
       ..sort((a, b) => a.start.compareTo(b.start));
     if (relevant.isEmpty) return BacEstimate.empty;
 
-    final ka = absorptionRatePerHour / 60; // par minute
-    // Au-delà, il reste moins de 0,1 % de la dose à absorber.
-    final absorptionWindow = (math.log(1000) / ka).ceil();
     final vmaxPerMinute = profile.eliminationRate / 60;
     final bacPerGram = profile.bacPerGram;
     final start = relevant.first.start;
@@ -120,11 +150,11 @@ class BacCalculator {
       double added = 0;
       for (final d in relevant) {
         final elapsed = t.difference(d.start).inMinutes;
-        if (elapsed >= 0 && elapsed < absorptionWindow) {
+        if (elapsed >= 0 && elapsed < d.window) {
           final dose = d.units * profile.gramsPerUnit * bacPerGram;
           // Part de la dose absorbée pendant cette minute.
-          added +=
-              dose * (math.exp(-ka * elapsed) - math.exp(-ka * (elapsed + 1)));
+          added += dose *
+              (math.exp(-d.ka * elapsed) - math.exp(-d.ka * (elapsed + 1)));
         }
       }
       final absorbing = added > 0;
@@ -176,6 +206,11 @@ class BacCalculator {
       curve: _dedupe(curve),
     );
   }
+
+  /// Vrai si un repas encadre l'heure du verre.
+  bool isFed(DateTime drinkTime, List<Meal> meals) => meals.any((m) =>
+      m.time.isAfter(drinkTime.subtract(mealEffect)) &&
+      !m.time.isAfter(drinkTime.add(mealGrace)));
 
   static DateTime _floorToMinute(DateTime t) =>
       DateTime(t.year, t.month, t.day, t.hour, t.minute);

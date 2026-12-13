@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/drink.dart';
+import '../models/meal.dart';
 import '../models/profile.dart';
 
 /// Sauvegarde locale sur l'appareil (pas de cloud).
@@ -11,6 +12,7 @@ class LocalStore {
 
   static const _profileKey = 'profile.v1';
   static const _drinksKey = 'drinks.v1';
+  static const _mealsKey = 'meals.v1';
 
   final SharedPreferences _prefs;
 
@@ -36,4 +38,15 @@ class LocalStore {
 
   Future<void> saveDrinks(List<Drink> drinks) => _prefs.setString(
       _drinksKey, jsonEncode(drinks.map((d) => d.toJson()).toList()));
+
+  List<Meal> loadMeals() {
+    final raw = _prefs.getString(_mealsKey);
+    if (raw == null) return [];
+    return (jsonDecode(raw) as List)
+        .map((e) => Meal.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> saveMeals(List<Meal> meals) => _prefs.setString(
+      _mealsKey, jsonEncode(meals.map((m) => m.toJson()).toList()));
 }

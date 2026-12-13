@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../theme/besse_theme.dart';
 import '../theme/besse_tokens.dart';
 import '../utils/format.dart';
+import '../widgets/entry_tiles.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});
@@ -14,19 +15,20 @@ class HistoryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final text = Theme.of(context).textTheme;
-    final drinks = state.drinks;
+    final entries = mergeEntries(state.drinks, state.meals);
 
-    final byDay = <DateTime, List<Drink>>{};
-    for (final d in drinks) {
+    final byDay = <DateTime, List<Object>>{};
+    for (final e in entries) {
+      final time = entryTime(e);
       // Une soirée qui finit à 5 h compte pour la veille.
-      final shifted = d.time.subtract(const Duration(hours: 6));
+      final shifted = time.subtract(const Duration(hours: 6));
       final day = DateTime(shifted.year, shifted.month, shifted.day);
-      byDay.putIfAbsent(day, () => []).add(d);
+      byDay.putIfAbsent(day, () => []).add(e);
     }
 
     return Scaffold(
       appBar: AppBar(title: const Text('Historique')),
-      body: drinks.isEmpty
+      body: entries.isEmpty
           ? Center(
               child: Text('Aucune consommation enregistrée',
                   style: text.bodyLarge))
@@ -34,9 +36,9 @@ class HistoryScreen extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: BesseSpace.s8),
               children: [
                 for (final entry in byDay.entries) ...[
-                  _DayHeader(day: entry.key, drinks: entry.value),
-                  for (final d in entry.value)
-                    _DrinkTile(drink: d, state: state),
+                  _DayHeader(day: entry.key, entries: entry.value),
+                  for (final e in entry.value)
+                    _Swipeable(entry: e, state: state),
                 ],
               ],
             ),
@@ -45,14 +47,15 @@ class HistoryScreen extends StatelessWidget {
 }
 
 class _DayHeader extends StatelessWidget {
-  const _DayHeader({required this.day, required this.drinks});
+  const _DayHeader({required this.day, required this.entries});
   final DateTime day;
-  final List<Drink> drinks;
+  final List<Object> entries;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final total = drinks.fold<double>(0, (s, d) => s + d.units);
+    final total =
+        entries.whereType<Drink>().fold<double>(0, (s, d) => s + d.units);
     return Padding(
       padding: const EdgeInsets.fromLTRB(BesseSpace.screenPadding,
           BesseSpace.s8, BesseSpace.screenPadding, BesseSpace.s3),
@@ -66,17 +69,16 @@ class _DayHeader extends StatelessWidget {
   }
 }
 
-class _DrinkTile extends StatelessWidget {
-  const _DrinkTile({required this.drink, required this.state});
-  final Drink drink;
+class _Swipeable extends StatelessWidget {
+  const _Swipeable({required this.entry, required this.state});
+  final Object entry;
   final AppState state;
 
   @override
   Widget build(BuildContext context) {
     final b = context.besse;
-    final grams = drink.units * (state.profile?.gramsPerUnit ?? 10);
     return Dismissible(
-      key: ValueKey(drink.id),
+      key: ValueKey(entryId(entry)),
       direction: DismissDirection.endToStart,
       background: Container(
         color: b.error,
@@ -84,24 +86,8 @@ class _DrinkTile extends StatelessWidget {
         padding: const EdgeInsets.only(right: BesseSpace.s8),
         child: const Icon(Icons.delete_outline, color: BesseColors.white),
       ),
-      onDismissed: (_) => deleteWithUndo(context, state, drink),
-      child: ListTile(
-        title: Text(unitsLabel(drink.units)),
-        subtitle: Text('${formatUnits(grams)} g d\'alcool pur'),
-        trailing: Text(formatTime(drink.time, reference: drink.time),
-            style: Theme.of(context).textTheme.titleSmall),
-      ),
+      onDismissed: (_) => deleteEntryWithUndo(context, state, entry),
+      child: EntryTile(entry: entry, state: state, showDelete: false),
     );
   }
-}
-
-void deleteWithUndo(BuildContext context, AppState state, Drink drink) {
-  state.removeDrink(drink.id);
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      content: const Text('Consommation supprimée'),
-      action: SnackBarAction(
-          label: 'Annuler', onPressed: () => state.restoreDrink(drink)),
-    ));
 }

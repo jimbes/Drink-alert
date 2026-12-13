@@ -1,4 +1,5 @@
 import 'package:drink_alert/models/drink.dart';
+import 'package:drink_alert/models/meal.dart';
 import 'package:drink_alert/models/profile.dart';
 import 'package:drink_alert/services/bac_calculator.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -89,6 +90,45 @@ void main() {
       expect(at[135]!, greaterThan(at[120]!));
     });
   }
+
+  group('repas', () {
+    final drinks = [for (var i = 0; i < 3; i++) drink(i * 20, 1)];
+    final now = t0.add(const Duration(minutes: 41));
+    final fasted = calc.estimate(profile: man, drinks: drinks, now: now);
+
+    test('pic plus bas et plus tardif pendant un repas', () {
+      final fed = calc.estimate(
+          profile: man,
+          drinks: drinks,
+          meals: [Meal(id: 'm', time: t0)],
+          now: now);
+      expect(fed.peak, lessThan(fasted.peak * 0.75));
+      expect(fed.peakAt!.isAfter(fasted.peakAt!), isTrue);
+    });
+
+    test('repas 2 h avant : encore pris en compte', () {
+      final fed = calc.estimate(
+          profile: man,
+          drinks: drinks,
+          meals: [Meal(id: 'm', time: t0.subtract(const Duration(hours: 2)))],
+          now: now);
+      expect(fed.peak, lessThan(fasted.peak));
+    });
+
+    test('repas 4 h avant ou 2 h après : sans effet', () {
+      for (final offset in [
+        const Duration(hours: -4),
+        const Duration(hours: 3)
+      ]) {
+        final e = calc.estimate(
+            profile: man,
+            drinks: drinks,
+            meals: [Meal(id: 'm', time: t0.add(offset))],
+            now: now);
+        expect(e.peak, closeTo(fasted.peak, 1e-9));
+      }
+    });
+  });
 
   test('une demi-unité reste visible', () {
     final e = calc.estimate(

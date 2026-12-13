@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
 import '../models/drink.dart';
+import '../models/meal.dart';
 import '../services/bac_calculator.dart';
 import '../theme/besse_theme.dart';
 
@@ -16,6 +17,7 @@ class BacChart extends StatelessWidget {
     required this.now,
     required this.limit,
     this.drinks = const [],
+    this.meals = const [],
   });
 
   final List<BacPoint> curve;
@@ -24,6 +26,9 @@ class BacChart extends StatelessWidget {
 
   /// Prises à marquer sur la courbe.
   final List<Drink> drinks;
+
+  /// Repas, marqués par une icône sous la bande des quantités.
+  final List<Meal> meals;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +42,7 @@ class BacChart extends StatelessWidget {
           now: now,
           limit: limit,
           drinks: drinks,
+          meals: meals,
           lineColor: b.accentInk,
           markerBorderColor: b.surfaceCard,
           fillColor: b.accentSoft,
@@ -55,6 +61,7 @@ class _BacChartPainter extends CustomPainter {
     required this.now,
     required this.limit,
     required this.drinks,
+    required this.meals,
     required this.lineColor,
     required this.markerBorderColor,
     required this.fillColor,
@@ -67,6 +74,7 @@ class _BacChartPainter extends CustomPainter {
   final DateTime now;
   final double limit;
   final List<Drink> drinks;
+  final List<Meal> meals;
   final Color lineColor;
   final Color markerBorderColor;
   final Color fillColor;
@@ -75,8 +83,8 @@ class _BacChartPainter extends CustomPainter {
   final TextStyle labelStyle;
 
   static const _leftPad = 36.0;
-  static const _bottomPad = 20.0;
-  static const _topPad = 24.0;
+  static const _bottomPad = 38.0;
+  static const _topPad = 34.0;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -164,30 +172,44 @@ class _BacChartPainter extends CustomPainter {
     canvas.drawPath(future, stroke..color = lineColor.withValues(alpha: 0.4));
 
     // Prises : point sur la courbe + quantité au-dessus.
-    // Les prises trop proches à l'écran sont regroupées.
+    // Les prises quasi simultanées à l'écran sont regroupées.
     final markers = <({double x, double y, double units})>[];
     for (final d in [...drinks]..sort((a, b) => a.time.compareTo(b.time))) {
       if (d.time.isBefore(t0) || d.time.isAfter(t1)) continue;
       final o = at(d.time, _bacAt(d.time));
-      if (markers.isNotEmpty && o.dx - markers.last.x < 18) {
+      if (markers.isNotEmpty && o.dx - markers.last.x < 10) {
         final last = markers.removeLast();
         markers.add((x: last.x, y: last.y, units: last.units + d.units));
       } else {
         markers.add((x: o.dx, y: o.dy, units: d.units));
       }
     }
-    // Quantité dans la bande au-dessus du graphique, reliée au point
-    // par un trait fin : elle ne chevauche jamais la courbe.
+    // Bande au-dessus du graphique : quantité de chaque prise, reliée à
+    // son point par un trait fin, sans chevaucher la courbe. Deux lignes :
+    // une prise proche de la précédente passe sur l'autre ligne.
     final guide = Paint()
       ..color = gridColor
       ..strokeWidth = 1;
+    var lastXRow0 = double.negativeInfinity;
     for (final m in markers) {
+      final row = m.x - lastXRow0 >= 24 ? 0 : 1;
+      if (row == 0) lastXRow0 = m.x;
+      final labelTop = row * 13.0;
       final o = Offset(m.x, m.y);
-      canvas.drawLine(Offset(m.x, plot.top - 6), o, guide);
+      canvas.drawLine(Offset(m.x, labelTop + 13), o, guide);
       canvas.drawCircle(o, 5, Paint()..color = markerBorderColor);
       canvas.drawCircle(o, 3.5, Paint()..color = lineColor);
-      _label(canvas, '+${_units(m.units)}', Offset(m.x - 14, 0),
+      _label(canvas, '+${_units(m.units)}', Offset(m.x - 14, labelTop),
           maxWidth: 28, center: true, bold: true);
+    }
+
+    // Repas : ligne dédiée sous l'axe des heures.
+    for (final meal in meals) {
+      if (meal.time.isBefore(t0) || meal.time.isAfter(t1)) continue;
+      final x = at(meal.time, 0).dx;
+      canvas.drawLine(
+          Offset(x, plot.bottom), Offset(x, plot.bottom + 3), guide);
+      _icon(canvas, Icons.restaurant, Offset(x, plot.bottom + 28));
     }
 
     // Repère « maintenant ».
@@ -213,6 +235,22 @@ class _BacChartPainter extends CustomPainter {
       }
     }
     return curve.last.bac;
+  }
+
+  void _icon(Canvas canvas, IconData icon, Offset center) {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: String.fromCharCode(icon.codePoint),
+        style: TextStyle(
+          fontFamily: icon.fontFamily,
+          package: icon.fontPackage,
+          fontSize: 13,
+          color: lineColor,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, center - Offset(tp.width / 2, tp.height / 2));
   }
 
   static String _units(double u) => u == 0.5
@@ -241,5 +279,6 @@ class _BacChartPainter extends CustomPainter {
       old.curve != curve ||
       old.now != now ||
       old.limit != limit ||
-      old.drinks != drinks;
+      old.drinks != drinks ||
+      old.meals != meals;
 }

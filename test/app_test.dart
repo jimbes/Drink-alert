@@ -40,6 +40,12 @@ void main() {
     await tester.pump();
 
     expect(state.drinks.map((d) => d.units), containsAll([1.0, 0.5]));
+    final before = state.estimate().peak;
+    await tester.tap(find.byKey(const Key('addMeal')));
+    await tester.pump();
+    expect(state.meals, hasLength(1));
+    expect(state.estimate().peak, lessThan(before));
+    expect((await LocalStore.open()).loadMeals(), hasLength(1));
     expect(find.text('En cours'), findsOneWidget);
     expect((await LocalStore.open()).loadDrinks(), hasLength(2));
     await tester.pump(const Duration(seconds: 5));

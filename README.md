@@ -13,6 +13,10 @@ seuil légal, heure du retour à 0 et courbe de décroissance.
 - **Ajout rapide** : boutons `+1 unité` et `+½ unité`. Le bouton horloge
   permet de saisir une autre quantité ou une heure passée. Chaque ajout
   peut être annulé.
+- **Repas** : bouton fourchette (repas maintenant) ou bouton horloge
+  (repas passé). Un repas ralentit l'absorption des verres pris autour :
+  pic plus bas et plus tardif. Les repas apparaissent sous la courbe et
+  dans la liste, et les verres concernés sont notés « pendant un repas ».
 - **Suivi** : taux actuel (g/L de sang et mg/L d'air expiré), heure de
   passage sous le seuil, heure du retour à 0, pic estimé, courbe avec
   chaque prise marquée (+1, +½) à son heure.
@@ -34,7 +38,13 @@ seuil légal, heure du retour à 0 et courbe de décroissance.
    est absorbé selon une cinétique d'ordre 1 (ka = 4/h) : la moitié en
    ~10 min, ~95 % en 45 min. Une prise faite pendant la baisse fait donc
    remonter la courbe immédiatement, même pour une demi-unité.
-3. **Élimination** de type Michaelis-Menten : environ 0,15 g/L/h au-dessus
+3. **Repas** : un verre est considéré « pendant un repas » si un repas a eu
+   lieu dans les 3 h avant lui ou au plus 30 min après. Son absorption est
+   alors plus lente (ka = 1,5/h : moitié en ~28 min, ~95 % en 2 h) et 15 %
+   de l'alcool est dégradé avant d'atteindre le sang. Pour 3 unités en
+   40 min (homme, 75 kg), le pic passe de 0,38 à 0,23 g/L, ordre de grandeur
+   des études (environ −35 %, Jones et Jönsson 1994).
+4. **Élimination** de type Michaelis-Menten : environ 0,15 g/L/h au-dessus
    de 0,2 g/L, plus lente près de 0 (Km = 0,05 g/L). Avec une élimination
    strictement linéaire, une petite dose disparaîtrait de la courbe.
 
@@ -105,7 +115,7 @@ publier une mise à jour. En local, le même mécanisme lit
 ```
 lib/
   main.dart, app.dart        démarrage, navigation, thème
-  models/                    Profile, Drink
+  models/                    Profile, Drink, Meal
   services/bac_calculator.dart
   data/local_store.dart      sauvegarde locale
   state/                     AppState (ChangeNotifier) + AppScope
@@ -119,6 +129,6 @@ test/                        tests du calcul + test du parcours complet
 ## Pistes suivantes
 
 - Notification à l'heure du retour sous le seuil.
-- Option « à jeun / pendant un repas » (vitesse d'absorption).
+- Taille du repas (collation ou repas complet).
 - Types de boissons prédéfinis (bière, vin, cocktail) convertis en unités.
 - Polices et composants Besse finalisés.
