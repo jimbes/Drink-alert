@@ -47,7 +47,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1)); // 5 s écoulées
     await tester.pump(const Duration(seconds: 1)); // disparition
     expect(find.text('1 unité ajoutée'), findsNothing);
-    // Appui long puis glisser : +1 vers le haut (pas de ½), 0 annule.
+    // Appui long puis glisser : pas de 0,1 (12 px), 0 annule.
     Future<void> longPressDrag(double dy, String expectedLabel) async {
       final g = await tester
           .startGesture(tester.getCenter(find.byKey(const Key('addOne'))));
@@ -63,9 +63,9 @@ void main() {
       await tester.pump();
     }
 
-    await longPressDrag(-60, '+2 unités');
-    expect(state.drinks.map((d) => d.units), [2.0, 1.0]);
-    await longPressDrag(60, 'Annuler');
+    await longPressDrag(-36, '+1,3 unité');
+    expect(state.drinks.map((d) => d.units), [1.3, 1.0]);
+    await longPressDrag(150, 'Annuler');
     expect(state.drinks, hasLength(2));
     expect(find.byKey(const Key('adjustHint')), findsNothing);
     expect(tester.widget<Text>(find.byKey(const Key('addOneLabel'))).data,
@@ -74,7 +74,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1)); // confirmation masquée
     }
 
-    expect(state.drinks.map((d) => d.units), containsAll([1.0, 2.0]));
+    expect(state.drinks.map((d) => d.units), containsAll([1.0, 1.3]));
     final before = state.estimate().peak;
     await tester.tap(find.byKey(const Key('addMeal')));
     await tester.pump();

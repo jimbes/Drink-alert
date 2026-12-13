@@ -436,7 +436,7 @@ class _SessionEntries extends StatelessWidget {
 }
 
 /// Barre d'ajout. « +1 » : appui simple = 1 unité ; appui long puis
-/// glisser vers le haut ou le bas = ajuster par pas de ½ (0 annule).
+/// glisser vers le haut ou le bas = ajuster par pas de 0,1 (0 annule).
 class _AddBar extends StatefulWidget {
   const _AddBar({
     required this.onAdd,
@@ -447,8 +447,8 @@ class _AddBar extends StatefulWidget {
   final VoidCallback onMeal;
   final VoidCallback onCustom;
 
-  /// Distance de glissement pour un pas de ½ unité.
-  static const double stepPixels = 28;
+  /// Distance de glissement pour un pas de 0,1 unité (~2 mm).
+  static const double stepPixels = 12;
   static const double maxUnits = 6;
 
   @override
@@ -466,7 +466,8 @@ class _AddBarState extends State<_AddBar> {
 
   void _move(LongPressMoveUpdateDetails d) {
     final steps = (-d.offsetFromOrigin.dy / _AddBar.stepPixels).round();
-    final units = (1 + steps * 0.5).clamp(0.0, _AddBar.maxUnits);
+    // En dixièmes entiers : pas d'erreur d'arrondi (1,3 et non 1,2999…).
+    final units = ((10 + steps).clamp(0, _AddBar.maxUnits * 10) / 10);
     if (units != _units) {
       HapticFeedback.selectionClick();
       setState(() => _units = units);
@@ -479,7 +480,7 @@ class _AddBarState extends State<_AddBar> {
     if (units != null && units > 0) widget.onAdd(units);
   }
 
-  static String _label(double u) => u == 0.5 ? '½ unité' : unitsLabel(u);
+  static String _label(double u) => unitsLabel(u);
 
   @override
   Widget build(BuildContext context) {

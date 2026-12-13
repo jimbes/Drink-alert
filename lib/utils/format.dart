@@ -16,11 +16,14 @@ String formatLimit(double limit) =>
     '${formatBac(limit)} (${formatBreath(limit)})';
 
 /// « 1 », « 0,5 », « 1,5 »
-String formatUnits(double units) =>
-    units == units.roundToDouble() ? units.toStringAsFixed(0) : _fr(units, 1);
+String formatUnits(double units) {
+  // Arrondi au dixième d'abord : 1,3 × 10 g donne 13, pas « 13,0 ».
+  final r = (units * 10).round() / 10;
+  return r == r.roundToDouble() ? r.toStringAsFixed(0) : _fr(r, 1);
+}
 
 String unitsLabel(double units) =>
-    '${formatUnits(units)} ${units > 1 ? 'unités' : 'unité'}';
+    '${formatUnits(units)} ${units >= 2 ? 'unités' : 'unité'}';
 
 /// « 23:45 », ou « demain 01:10 » si le jour diffère de [reference].
 String formatTime(DateTime t, {DateTime? reference}) {
