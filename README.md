@@ -44,9 +44,47 @@ seuil légal, heure du retour à 0 et courbe de décroissance.
    de l'alcool est dégradé avant d'atteindre le sang. Pour 3 unités en
    40 min (homme, 75 kg), le pic passe de 0,38 à 0,23 g/L, ordre de grandeur
    des études (environ −35 %, Jones et Jönsson 1994).
-4. **Élimination** de type Michaelis-Menten : environ 0,15 g/L/h au-dessus
-   de 0,2 g/L, plus lente près de 0 (Km = 0,05 g/L). Avec une élimination
-   strictement linéaire, une petite dose disparaîtrait de la courbe.
+4. **Élimination** de type Michaelis-Menten (enzymes du foie saturées
+   au-dessus de ~0,2 g/L), étalonnée pour valoir exactement la vitesse du
+   profil (0,15 g/L/h par défaut) à 0,5 g/L, plage où cette valeur est
+   mesurée dans les études. Elle ralentit près de 0 (Km = 0,05 g/L), ce
+   qui rend l'heure de retour à 0 prudente.
+
+Chaque prise est simulée séparément (absorption propre, repas ou non) et
+l'élimination s'applique au total, minute par minute. Les prises espacées,
+les ajouts pendant la baisse et les repas modifient donc toute la courbe,
+pas seulement un calcul de départ.
+
+### Validation
+
+`test/model_validation_test.dart` vérifie à chaque build :
+
+- conservation de la masse : sans élimination, le taux final vaut
+  exactement `grammes × 0,8 / eau corporelle` (× 0,85 avec repas) ;
+- superposition : deux prises espacées = somme de leurs effets ;
+- pente d'élimination de 0,15 g/L/h autour de 0,5 g/L ;
+- pic à jeun 20 à 90 min après le dernier verre ;
+- repas : pic réduit de 25 à 50 % et plus tardif ;
+- invariance dans le temps.
+
+Comparaison avec la formule « de départ » (tout l'alcool absorbé
+instantanément, −0,15 g/L/h depuis le premier verre), homme de 75 kg :
+
+| 5 verres | Formule de départ (1 h / 2 h / 3 h / 5 h) | Drink Alert |
+|---|---|---|
+| en 20 min, à jeun | 0,76 / 0,61 / 0,46 / 0,16 | 0,73 / 0,61 / 0,46 / 0,18 |
+| espacés de 40 min | 0,21 / 0,42 / 0,46 / 0,16 | 0,20 / 0,29 / 0,46 / 0,22 |
+| espacés, avec repas | 0,21 / 0,42 / 0,46 / 0,16 | 0,10 / 0,18 / 0,29 / 0,15 |
+
+Une fois l'alcool absorbé, les deux méthodes concordent. Elles divergent là
+où la formule de départ est fausse : pendant l'absorption, avec des prises
+espacées et avec un repas, qu'elle ne sait pas représenter.
+
+### Limites
+
+La variabilité entre personnes reste de l'ordre de ±20 à 30 % (vitesse
+d'élimination de 0,10 à 0,20 g/L/h, effet variable selon la taille du
+repas). Le résultat est une estimation, pas une mesure.
 
 ## Design
 

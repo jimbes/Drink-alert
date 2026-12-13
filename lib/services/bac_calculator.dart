@@ -63,9 +63,10 @@ class BacEstimate {
 ///   ([fedAbsorptionRatePerHour]) et en partie dégradé avant d'atteindre le
 ///   sang ([fedBioavailability]) : pic plus bas et plus tardif ;
 /// - l'alcool absorbé se répartit dans l'eau corporelle (Watson) ;
-/// - l'élimination suit une cinétique de Michaelis-Menten : quasi constante
-///   à [Profile.eliminationRate] g/L par heure dès que le taux dépasse
-///   ~0,2 g/L, plus lente près de 0 (constante [km]).
+/// - l'élimination suit une cinétique de Michaelis-Menten, étalonnée pour
+///   valoir exactement [Profile.eliminationRate] à [calibrationBac]
+///   (0,5 g/L) : un peu plus rapide au-dessus, plus lente près de 0
+///   (constante [km]), quand les enzymes du foie ne sont plus saturées.
 ///
 /// Résultat indicatif : il ne remplace pas un éthylotest.
 class BacCalculator {
@@ -95,6 +96,10 @@ class BacCalculator {
 
   /// Un repas pris peu après le verre compte encore.
   final Duration mealGrace;
+
+  /// Taux auquel la vitesse d'élimination vaut [Profile.eliminationRate].
+  /// Les 0,15 g/L/h des études sont mesurés entre ~0,3 et 1 g/L.
+  static const double calibrationBac = 0.5;
 
   /// Constante de Michaelis (g/L).
   final double km;
@@ -129,7 +134,8 @@ class BacCalculator {
       ..sort((a, b) => a.start.compareTo(b.start));
     if (relevant.isEmpty) return BacEstimate.empty;
 
-    final vmaxPerMinute = profile.eliminationRate / 60;
+    final vmaxPerMinute =
+        profile.eliminationRate * (km + calibrationBac) / calibrationBac / 60;
     final bacPerGram = profile.bacPerGram;
     final start = relevant.first.start;
     final end = nowMin.add(const Duration(hours: 48)); // garde-fou
