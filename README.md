@@ -22,7 +22,10 @@ source si Android le demande. Toutes les versions et leurs changements :
 
 - **Profil à l'initialisation** : sexe, âge, taille, poids. Il est enregistré
   sur l'appareil et modifiable dans l'onglet Profil.
-- **Ajout rapide** : boutons `+1 unité` et `+½ unité`. Le bouton horloge
+- **Ajout rapide** : un seul bouton `+1 unité`. Appui simple : 1 unité.
+  Appui long puis glisser vers le haut ou le bas : la quantité change par
+  pas de ½ (de ½ à 6, affichée au-dessus du pouce), ajoutée au
+  relâchement ; descendre à 0 annule. Le bouton horloge
   permet de saisir une autre quantité ou une heure passée. Chaque ajout
   peut être annulé.
 - **Repas** : bouton fourchette (repas maintenant) ou bouton horloge

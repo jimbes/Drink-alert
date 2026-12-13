@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 
 import '../services/bac_calculator.dart';
 import '../state/app_scope.dart';
@@ -149,8 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           _AddBar(
-            onAddOne: () => _add(state, 1),
-            onAddHalf: () => _add(state, 0.5),
+            onAdd: (units) => _add(state, units),
             onMeal: () => _addMeal(state),
             onCustom: () => _addCustom(state),
           ),
@@ -435,21 +435,59 @@ class _SessionEntries extends StatelessWidget {
   }
 }
 
-class _AddBar extends StatelessWidget {
+/// Barre d'ajout. « +1 » : appui simple = 1 unité ; appui long puis
+/// glisser vers le haut ou le bas = ajuster par pas de ½ (0 annule).
+class _AddBar extends StatefulWidget {
   const _AddBar({
-    required this.onAddOne,
-    required this.onAddHalf,
+    required this.onAdd,
     required this.onMeal,
     required this.onCustom,
   });
-  final VoidCallback onAddOne;
-  final VoidCallback onAddHalf;
+  final ValueChanged<double> onAdd;
   final VoidCallback onMeal;
   final VoidCallback onCustom;
+
+  /// Distance de glissement pour un pas de ½ unité.
+  static const double stepPixels = 28;
+  static const double maxUnits = 6;
+
+  @override
+  State<_AddBar> createState() => _AddBarState();
+}
+
+class _AddBarState extends State<_AddBar> {
+  /// Quantité en cours de réglage, null hors appui long.
+  double? _units;
+
+  void _start(LongPressStartDetails _) {
+    HapticFeedback.mediumImpact();
+    setState(() => _units = 1);
+  }
+
+  void _move(LongPressMoveUpdateDetails d) {
+    final steps = (-d.offsetFromOrigin.dy / _AddBar.stepPixels).round();
+    final units = (1 + steps * 0.5).clamp(0.0, _AddBar.maxUnits);
+    if (units != _units) {
+      HapticFeedback.selectionClick();
+      setState(() => _units = units);
+    }
+  }
+
+  void _end() {
+    final units = _units;
+    setState(() => _units = null);
+    if (units != null && units > 0) widget.onAdd(units);
+  }
+
+  static String _label(double u) => u == 0.5 ? '½ unité' : unitsLabel(u);
 
   @override
   Widget build(BuildContext context) {
     final b = context.besse;
+    final text = Theme.of(context).textTheme;
+    final units = _units;
+    final adjusting = units != null;
+    final cancel = units == 0;
     return Container(
       decoration: BoxDecoration(
         color: b.surfaceCard,
@@ -457,45 +495,94 @@ class _AddBar extends StatelessWidget {
       ),
       padding: const EdgeInsets.fromLTRB(BesseSpace.screenPadding,
           BesseSpace.s4, BesseSpace.screenPadding, BesseSpace.s4),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            flex: 3,
-            child: FilledButton(
-              key: const Key('addOne'),
-              onPressed: onAddOne,
-              child: const Text('+1 unité'),
+          // Au-dessus du pouce : la valeur reste lisible pendant le glissé.
+          if (adjusting)
+            Padding(
+              padding: const EdgeInsets.only(bottom: BesseSpace.s3),
+              child: Column(
+                key: const Key('adjustHint'),
+                children: [
+                  Text(
+                    cancel ? 'Annuler' : '+${_label(units)}',
+                    style: text.headlineSmall?.copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()]),
+                  ),
+                  Text(
+                    cancel
+                        ? 'Relâchez pour ne rien ajouter'
+                        : 'Glissez vers le haut ou le bas, relâchez pour '
+                            'ajouter',
+                    style: text.bodySmall,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: BesseSpace.s3),
-          Expanded(
-            flex: 3,
-            child: OutlinedButton(
-              key: const Key('addHalf'),
-              onPressed: onAddHalf,
-              child: const Text('+½ unité'),
-            ),
-          ),
-          const SizedBox(width: BesseSpace.s3),
-          SizedBox(
-            width: BesseSpace.controlHeight,
-            height: BesseSpace.controlHeight,
-            child: IconButton.outlined(
-              key: const Key('addMeal'),
-              tooltip: 'Repas',
-              onPressed: onMeal,
-              icon: const Icon(Icons.restaurant),
-            ),
-          ),
-          const SizedBox(width: BesseSpace.s3),
-          SizedBox(
-            width: BesseSpace.controlHeight,
-            height: BesseSpace.controlHeight,
-            child: IconButton.outlined(
-              tooltip: 'Autre quantité, heure ou repas passé',
-              onPressed: onCustom,
-              icon: const Icon(Icons.more_time),
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: GestureDetector(
+                  onLongPressStart: _start,
+                  onLongPressMoveUpdate: _move,
+                  onLongPressEnd: (_) => _end(),
+                  onLongPressCancel: () => setState(() => _units = null),
+                  child: Semantics(
+                    hint: 'Appui long puis glisser pour ajuster la quantité',
+                    child: FilledButton(
+                      key: const Key('addOne'),
+                      style: cancel
+                          ? FilledButton.styleFrom(
+                              backgroundColor: b.surfaceSunken,
+                              foregroundColor: b.textStrong)
+                          : null,
+                      onPressed: () => widget.onAdd(1),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            cancel
+                                ? 'Annuler'
+                                : (adjusting
+                                    ? '+${_label(units)}'
+                                    : '+1 unité'),
+                            key: const Key('addOneLabel'),
+                            style: const TextStyle(
+                                fontFeatures: [FontFeature.tabularFigures()]),
+                          ),
+                          const SizedBox(width: BesseSpace.s2),
+                          Icon(adjusting ? Icons.swap_vert : Icons.unfold_more,
+                              size: 18),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: BesseSpace.s3),
+              SizedBox(
+                width: BesseSpace.controlHeight,
+                height: BesseSpace.controlHeight,
+                child: IconButton.outlined(
+                  key: const Key('addMeal'),
+                  tooltip: 'Repas',
+                  onPressed: widget.onMeal,
+                  icon: const Icon(Icons.restaurant),
+                ),
+              ),
+              const SizedBox(width: BesseSpace.s3),
+              SizedBox(
+                width: BesseSpace.controlHeight,
+                height: BesseSpace.controlHeight,
+                child: IconButton.outlined(
+                  tooltip: 'Autre quantité, heure ou repas passé',
+                  onPressed: widget.onCustom,
+                  icon: const Icon(Icons.more_time),
+                ),
+              ),
+            ],
           ),
         ],
       ),
