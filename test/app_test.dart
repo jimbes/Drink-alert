@@ -36,6 +36,15 @@ void main() {
 
     await tester.tap(find.byKey(const Key('addOne')));
     await tester.pump();
+    expect(find.text('1 unité ajoutée'), findsOneWidget);
+    // La confirmation se masque seule après 5 s, malgré le bouton Annuler.
+    await tester.pump(const Duration(milliseconds: 500)); // apparition
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.text('1 unité ajoutée'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1)); // 5 s écoulées
+    await tester.pump(const Duration(seconds: 1)); // disparition
+    expect(find.text('1 unité ajoutée'), findsNothing);
     await tester.tap(find.byKey(const Key('addHalf')));
     await tester.pump();
 

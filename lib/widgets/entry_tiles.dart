@@ -4,6 +4,7 @@ import '../models/drink.dart';
 import '../models/meal.dart';
 import '../state/app_state.dart';
 import '../utils/format.dart';
+import 'feedback.dart';
 
 DateTime entryTime(Object e) => e is Drink ? e.time : (e as Meal).time;
 String entryId(Object e) => e is Drink ? e.id : (e as Meal).id;
@@ -76,15 +77,11 @@ void deleteEntryWithUndo(BuildContext context, AppState state, Object entry) {
   final isMeal = entry is Meal;
   if (entry is Drink) state.removeDrink(entry.id);
   if (entry is Meal) state.removeMeal(entry.id);
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      content: Text(isMeal ? 'Repas supprimé' : 'Consommation supprimée'),
-      action: SnackBarAction(
-        label: 'Annuler',
-        onPressed: () => entry is Drink
-            ? state.restoreDrink(entry)
-            : state.restoreMeal(entry as Meal),
-      ),
-    ));
+  showConfirmation(
+    context,
+    isMeal ? 'Repas supprimé' : 'Consommation supprimée',
+    onUndo: () => entry is Drink
+        ? state.restoreDrink(entry)
+        : state.restoreMeal(entry as Meal),
+  );
 }

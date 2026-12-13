@@ -12,6 +12,7 @@ import '../utils/format.dart';
 import '../widgets/add_drink_sheet.dart';
 import '../widgets/bac_chart.dart';
 import '../widgets/entry_tiles.dart';
+import '../widgets/feedback.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -39,25 +40,16 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _add(AppState state, double units, {DateTime? at}) async {
     final drink = await state.addDrink(units, at: at);
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text('${unitsLabel(units)} ajoutée${units > 1 ? 's' : ''}'),
-        action: SnackBarAction(
-            label: 'Annuler', onPressed: () => state.removeDrink(drink.id)),
-      ));
+    showConfirmation(
+        context, '${unitsLabel(units)} ajoutée${units > 1 ? 's' : ''}',
+        onUndo: () => state.removeDrink(drink.id));
   }
 
   Future<void> _addMeal(AppState state, {DateTime? at}) async {
     final meal = await state.addMeal(at: at);
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: const Text('Repas ajouté'),
-        action: SnackBarAction(
-            label: 'Annuler', onPressed: () => state.removeMeal(meal.id)),
-      ));
+    showConfirmation(context, 'Repas ajouté',
+        onUndo: () => state.removeMeal(meal.id));
   }
 
   Future<void> _addCustom(AppState state) async {

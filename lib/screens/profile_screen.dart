@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../state/app_scope.dart';
 import '../theme/besse_tokens.dart';
+import '../widgets/feedback.dart';
 import '../widgets/profile_form.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -22,10 +23,7 @@ class ProfileScreen extends StatelessWidget {
               await state.saveProfile(p);
               if (!context.mounted) return;
               FocusScope.of(context).unfocus();
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(
-                    const SnackBar(content: Text('Profil enregistré')));
+              showConfirmation(context, 'Profil enregistré');
             },
           ),
         ],
