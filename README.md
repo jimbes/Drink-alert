@@ -34,6 +34,10 @@ source si Android le demande. Toutes les versions et leurs changements :
   chaque prise marquée (+1, +½) à son heure.
 - **Historique** : consommations regroupées par soirée (une soirée court
   jusqu'à 6 h le lendemain). Glisser une ligne vers la gauche pour la supprimer.
+- **Taux en direct** : recalculé chaque seconde (interpolé entre les
+  minutes de la simulation), avec 2, 3 ou 4 décimales au choix (3 par
+  défaut). Le seuil est affiché en g/L de sang et en mg/L d'air expiré
+  (0,5 g/L = 0,25 mg/L).
 - **Réglages** dans le profil : grammes d'alcool par unité (10 g par défaut,
   verre standard en France), seuil légal (0,5 ou 0,2 g/L), vitesse
   d'élimination (0,15 g/L/h par défaut).

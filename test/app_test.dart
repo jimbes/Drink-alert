@@ -25,14 +25,16 @@ void main() {
     await tester.enterText(find.byKey(const Key('age')), '30');
     await tester.enterText(find.byKey(const Key('height')), '180');
     await tester.enterText(find.byKey(const Key('weight')), '75');
-    await tester.ensureVisible(find.byKey(const Key('submitProfile')));
+    await tester.scrollUntilVisible(find.byKey(const Key('submitProfile')), 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('submitProfile')));
     await tester.pumpAndSettle();
 
     expect(state.hasProfile, isTrue);
     // Le profil est relu depuis le stockage local.
     expect((await LocalStore.open()).loadProfile()?.weightKg, 75);
-    expect(find.text('0,00 g/L'), findsOneWidget);
+    expect(find.text('0,000 g/L'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('addOne')));
     await tester.pump();

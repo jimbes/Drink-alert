@@ -142,7 +142,10 @@ class BacCalculator {
     final stepMin = math.max(1, curveStep.inMinutes);
 
     double bac = 0;
-    double current = 0;
+    // Valeurs à la minute de [now] et à la suivante : le taux affiché est
+    // interpolé à la seconde pour évoluer en continu.
+    double? atNowMinute;
+    double? atNextMinute;
     double peak = 0;
     DateTime? peakAt;
     DateTime? lastAboveLimit;
@@ -193,10 +196,15 @@ class BacCalculator {
         }
       }
 
-      if (t == nowMin) current = bac;
-      if (!t.isBefore(nowMin) && bac == 0 && !absorbing) break;
+      if (t == nowMin) atNowMinute = bac;
+      if (t == nowMin.add(const Duration(minutes: 1))) atNextMinute = bac;
+      if (t.isAfter(nowMin) && bac == 0 && !absorbing) break;
     }
 
+    final a = atNowMinute ?? 0;
+    final b = atNextMinute ?? a;
+    final fraction = now.difference(nowMin).inMicroseconds / 60e6;
+    final current = a + (b - a) * fraction;
     if (current <= 0) return BacEstimate.empty;
 
     DateTime? nextMinute(DateTime? t) => t?.add(const Duration(minutes: 1));

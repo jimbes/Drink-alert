@@ -130,6 +130,21 @@ void main() {
     });
   });
 
+  test('taux continu à la seconde (affichage en direct)', () {
+    final drinks = [drink(0, 3)];
+    double at(int seconds) => calc
+        .estimate(
+            profile: man,
+            drinks: drinks,
+            now: t0.add(Duration(minutes: 120, seconds: seconds)))
+        .current;
+    // En phase de baisse : décroît à chaque seconde, sans saut à la minute.
+    for (var s = 0; s < 180; s++) {
+      expect(at(s + 1), lessThan(at(s)));
+      expect(at(s) - at(s + 1), lessThan(0.0001));
+    }
+  });
+
   test('une demi-unité reste visible', () {
     final e = calc.estimate(
         profile: woman,

@@ -3,11 +3,17 @@ import 'package:intl/intl.dart';
 String _fr(double v, int digits) =>
     v.toStringAsFixed(digits).replaceAll('.', ',');
 
-/// « 0,42 g/L »
-String formatBac(double bac) => '${_fr(bac, 2)} g/L';
+/// « 0,42 g/L », ou « 0,423 g/L » avec [decimals] = 3.
+String formatBac(double bac, {int decimals = 2}) => '${_fr(bac, decimals)} g/L';
 
 /// Équivalent dans l'air expiré (éthylotest) : g/L de sang ÷ 2 = mg/L d'air.
-String formatBreath(double bac) => '${_fr(bac / 2, 2)} mg/L d\'air';
+String formatBreath(double bac, {int decimals = 2}) =>
+    '${_fr(bac / 2, decimals)} mg/L d\'air';
+
+/// Seuil légal dans les deux unités françaises :
+/// « 0,50 g/L (0,25 mg/L d'air) ».
+String formatLimit(double limit) =>
+    '${formatBac(limit)} (${formatBreath(limit)})';
 
 /// « 1 », « 0,5 », « 1,5 »
 String formatUnits(double units) =>

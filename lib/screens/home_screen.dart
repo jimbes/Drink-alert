@@ -86,11 +86,14 @@ class _HomeScreenState extends State<HomeScreen> {
             child: ListView(
               padding: const EdgeInsets.all(BesseSpace.screenPadding),
               children: [
-                _HeroCard(estimate: estimate, limit: profile.legalLimit),
+                _HeroCard(state: state),
                 const SizedBox(height: BesseSpace.s6),
                 if (estimate.isActive) ...[
                   _TimesCard(
-                      estimate: estimate, limit: profile.legalLimit, now: now),
+                      estimate: estimate,
+                      limit: profile.legalLimit,
+                      now: now,
+                      decimals: profile.displayDecimals),
                   const SizedBox(height: BesseSpace.s6),
                   Card(
                     child: Padding(
@@ -136,29 +139,56 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-class _HeroCard extends StatelessWidget {
-  const _HeroCard({required this.estimate, required this.limit});
-  final BacEstimate estimate;
-  final double limit;
+/// Taux actuel, recalculé chaque seconde pour évoluer en direct.
+class _HeroCard extends StatefulWidget {
+  const _HeroCard({required this.state});
+  final AppState state;
+
+  @override
+  State<_HeroCard> createState() => _HeroCardState();
+}
+
+class _HeroCardState extends State<_HeroCard> {
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker =
+        Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final b = context.besse;
     final text = Theme.of(context).textTheme;
+    final profile = widget.state.profile!;
+    final limit = profile.legalLimit;
+    final decimals = profile.displayDecimals;
+    final now = DateTime.now();
+    final estimate = widget.state.estimate(now);
     final above = estimate.current > limit;
     final rising = estimate.peakAt != null &&
-        estimate.peakAt!.isAfter(DateTime.now()) &&
+        estimate.peakAt!.isAfter(now) &&
         estimate.peak > estimate.current;
+    final trend =
+        !estimate.isActive ? '' : (rising ? ' · en hausse' : ' · en baisse');
 
     final String status;
     if (!estimate.isActive) {
       status = 'Aucun alcool estimé';
     } else if (above) {
-      status = 'Au-dessus du seuil de ${formatBac(limit)}';
+      status = 'Au-dessus du seuil de ${formatLimit(limit)}';
     } else if (estimate.belowLimitAt != null) {
-      status = 'Va dépasser le seuil de ${formatBac(limit)}';
+      status = 'Va dépasser le seuil de ${formatLimit(limit)}';
     } else {
-      status = 'Sous le seuil de ${formatBac(limit)}';
+      status = 'Sous le seuil de ${formatLimit(limit)}';
     }
 
     return Container(
@@ -174,17 +204,26 @@ class _HeroCard extends StatelessWidget {
               style: text.labelSmall?.copyWith(
                   color: BesseColors.textOnAccentMuted, letterSpacing: 1.4)),
           const SizedBox(height: BesseSpace.s3),
-          Text(
-            formatBac(estimate.current),
-            key: const Key('currentBac'),
-            style:
-                text.displayMedium?.copyWith(color: BesseColors.textOnAccent),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              formatBac(estimate.current, decimals: decimals),
+              key: const Key('currentBac'),
+              style: text.displayMedium?.copyWith(
+                color: BesseColors.textOnAccent,
+                // Chiffres à largeur fixe : le texte ne tremble pas.
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
           ),
           const SizedBox(height: BesseSpace.s1),
           Text(
-            '${formatBreath(estimate.current)}${rising ? ' · en hausse' : ''}',
-            style:
-                text.bodyMedium?.copyWith(color: BesseColors.textOnAccentMuted),
+            '${formatBreath(estimate.current, decimals: decimals)}$trend',
+            style: text.bodyMedium?.copyWith(
+              color: BesseColors.textOnAccentMuted,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
           const SizedBox(height: BesseSpace.s6),
           Container(
@@ -208,10 +247,14 @@ class _HeroCard extends StatelessWidget {
 
 class _TimesCard extends StatelessWidget {
   const _TimesCard(
-      {required this.estimate, required this.limit, required this.now});
+      {required this.estimate,
+      required this.limit,
+      required this.now,
+      required this.decimals});
   final BacEstimate estimate;
   final double limit;
   final DateTime now;
+  final int decimals;
 
   @override
   Widget build(BuildContext context) {
@@ -230,7 +273,7 @@ class _TimesCard extends StatelessWidget {
     }
     if (estimate.peakAt != null) {
       rows.add(_TimeRow(
-        label: 'Pic ${formatBac(estimate.peak)}',
+        label: 'Pic ${formatBac(estimate.peak, decimals: decimals)}',
         time: estimate.peakAt!,
         now: now,
       ));

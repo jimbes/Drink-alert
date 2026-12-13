@@ -26,6 +26,8 @@ class _ProfileFormState extends State<ProfileForm> {
   final _formKey = GlobalKey<FormState>();
   late Sex? _sex = widget.initial?.sex;
   late double _limit = widget.initial?.legalLimit ?? Profile.defaultLegalLimit;
+  late int _decimals =
+      widget.initial?.displayDecimals ?? Profile.defaultDisplayDecimals;
   late final _age = TextEditingController(text: _str(widget.initial?.age));
   late final _height =
       TextEditingController(text: _str(widget.initial?.heightCm));
@@ -78,6 +80,7 @@ class _ProfileFormState extends State<ProfileForm> {
       gramsPerUnit: _parse(_grams.text)!,
       legalLimit: _limit,
       eliminationRate: _parse(_elimination.text)!,
+      displayDecimals: _decimals,
     ));
   }
 
@@ -157,7 +160,9 @@ class _ProfileFormState extends State<ProfileForm> {
             onSelectionChanged: (s) => setState(() => _limit = s.first),
           ),
           const SizedBox(height: BesseSpace.s2),
-          Text('0,2 g/L : permis probatoire et transport en commun.',
+          Text(
+              '0,5 g/L de sang = 0,25 mg/L d\'air expiré (éthylotest). '
+              '0,2 g/L = 0,10 mg/L : permis probatoire et transport en commun.',
               style: text.bodySmall),
           gap,
           TextFormField(
@@ -183,6 +188,25 @@ class _ProfileFormState extends State<ProfileForm> {
             inputFormatters: decimal,
             validator: _range(0.05, 0.3, 'g/L/h'),
           ),
+          const SizedBox(height: BesseSpace.s8),
+          Text('Précision du taux affiché', style: text.labelLarge),
+          const SizedBox(height: BesseSpace.s3),
+          SegmentedButton<int>(
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(value: 2, label: Text('0,27')),
+              ButtonSegment(value: 3, label: Text('0,274')),
+              ButtonSegment(value: 4, label: Text('0,2743')),
+            ],
+            selected: {_decimals},
+            onSelectionChanged: (s) => setState(() => _decimals = s.first),
+          ),
+          const SizedBox(height: BesseSpace.s2),
+          Text(
+              'Avec 3 ou 4 décimales, le taux évolue à l\'écran en direct. '
+              'Cette précision est celle de l\'affichage : le calcul reste une '
+              'estimation.',
+              style: text.bodySmall),
           const SizedBox(height: BesseSpace.s8),
           FilledButton(
             key: const Key('submitProfile'),

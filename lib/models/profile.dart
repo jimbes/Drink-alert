@@ -10,6 +10,7 @@ class Profile {
     this.gramsPerUnit = defaultGramsPerUnit,
     this.legalLimit = defaultLegalLimit,
     this.eliminationRate = defaultEliminationRate,
+    this.displayDecimals = defaultDisplayDecimals,
   });
 
   /// Verre standard français : 10 g d'alcool pur.
@@ -21,6 +22,10 @@ class Profile {
   /// Vitesse d'élimination moyenne (g/L par heure). Plage habituelle 0,10 à 0,20.
   static const double defaultEliminationRate = 0.15;
 
+  /// Décimales du taux affiché (2 à 4). Précision d'affichage seulement :
+  /// le calcul reste une estimation.
+  static const int defaultDisplayDecimals = 3;
+
   final Sex sex;
   final int age;
   final double heightCm;
@@ -28,6 +33,7 @@ class Profile {
   final double gramsPerUnit;
   final double legalLimit;
   final double eliminationRate;
+  final int displayDecimals;
 
   /// Eau corporelle totale en litres (Watson, 1980).
   double get totalBodyWater {
@@ -51,6 +57,7 @@ class Profile {
     double? gramsPerUnit,
     double? legalLimit,
     double? eliminationRate,
+    int? displayDecimals,
   }) {
     return Profile(
       sex: sex ?? this.sex,
@@ -60,6 +67,7 @@ class Profile {
       gramsPerUnit: gramsPerUnit ?? this.gramsPerUnit,
       legalLimit: legalLimit ?? this.legalLimit,
       eliminationRate: eliminationRate ?? this.eliminationRate,
+      displayDecimals: displayDecimals ?? this.displayDecimals,
     );
   }
 
@@ -71,6 +79,7 @@ class Profile {
         'gramsPerUnit': gramsPerUnit,
         'legalLimit': legalLimit,
         'eliminationRate': eliminationRate,
+        'displayDecimals': displayDecimals,
       };
 
   factory Profile.fromJson(Map<String, dynamic> json) => Profile(
@@ -84,5 +93,7 @@ class Profile {
             (json['legalLimit'] as num?)?.toDouble() ?? defaultLegalLimit,
         eliminationRate: (json['eliminationRate'] as num?)?.toDouble() ??
             defaultEliminationRate,
+        displayDecimals: (json['displayDecimals'] as num?)?.toInt() ??
+            defaultDisplayDecimals,
       );
 }
