@@ -81,13 +81,15 @@ class BacCalculator {
     this.curveStep = const Duration(minutes: 5),
   });
 
-  /// Scénario haut de la fourchette affichée : absorption quasi immédiate
-  /// (taux maximum théorique de Widmark), sans réduction due aux repas.
-  /// À combiner avec [upperProfile].
+  /// Scénario haut de la fourchette affichée. À jeun : absorption quasi
+  /// immédiate (taux maximum théorique de Widmark). Pendant un repas : le
+  /// repas compte toujours, mais avec l'effet le plus faible observé
+  /// (absorption deux fois plus rapide que le cas moyen, 5 % dégradés au
+  /// lieu de 15 %). À combiner avec [upperProfile].
   static const upper = BacCalculator(
     absorptionRatePerHour: 60,
-    fedAbsorptionRatePerHour: 60,
-    fedBioavailability: 1,
+    fedAbsorptionRatePerHour: 3,
+    fedBioavailability: 0.95,
   );
 
   /// Élimination du scénario haut : bas de la plage habituelle

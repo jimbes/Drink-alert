@@ -46,9 +46,11 @@ source si Android le demande. Toutes les versions et leurs changements :
   (0,5 g/L = 0,25 mg/L).
 - **Fourchette** : sous le taux réaliste, l'écran affiche « jusqu'à » le
   haut de la fourchette, par exemple « 0,270 g/L, jusqu'à 0,380 ». Ce
-  scénario haut compte tout l'alcool comme absorbé immédiatement (taux
-  maximum théorique), ignore l'effet des repas et suppose une élimination
-  lente (0,10 g/L/h). Les heures « sous le seuil » et « retour à 0 »
+  scénario haut garde toutes les données saisies, repas compris, mais
+  retient à chaque fois l'hypothèse la moins favorable : à jeun, alcool
+  absorbé immédiatement (taux maximum théorique) ; pendant un repas, effet
+  minimal du repas (absorption deux fois plus rapide, 5 % d'alcool dégradé
+  au lieu de 15 %) ; élimination lente (0,10 g/L/h). Les heures « sous le seuil » et « retour à 0 »
   indiquent aussi « au plus tard », le graphique le montre en zone claire et
   la notification le rappelle. Le statut signale « Peut-être au-dessus du
   seuil » quand seul le haut de la fourchette le dépasse. Aucun réglage :

@@ -120,8 +120,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(height: BesseSpace.s3),
                           Text(
                             'Zone claire : jusqu\'où le taux peut aller si '
-                            'l\'alcool passe d\'un coup dans le sang et '
-                            's\'élimine lentement.',
+                            'l\'alcool passe plus vite dans le sang (repas '
+                            'compris, avec un effet minimal) et s\'élimine '
+                            'lentement.',
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],

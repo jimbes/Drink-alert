@@ -154,18 +154,18 @@ void main() {
       expect(top.belowLimitAt!.isAfter(normal.belowLimitAt!), isTrue);
     });
 
-    test('repas ignoré', () {
+    test('repas pris en compte, avec un effet plus faible', () {
       final meals = [Meal(id: 'm', time: t0)];
-      final now = t0.add(const Duration(minutes: 1));
-      expect(
-          BacCalculator.upper
-              .estimate(profile: high, drinks: drinks, meals: meals, now: now)
-              .peak,
-          closeTo(
-              BacCalculator.upper
-                  .estimate(profile: high, drinks: drinks, now: now)
-                  .peak,
-              1e-9));
+      final now = t0.add(const Duration(hours: 3));
+      double peak(BacCalculator c, Profile p, List<Meal> m) =>
+          c.estimate(profile: p, drinks: drinks, meals: m, now: now).peak;
+      final fasted = peak(BacCalculator.upper, high, const []);
+      final fed = peak(BacCalculator.upper, high, meals);
+      final realFed = peak(calc, man, meals);
+      // Le repas abaisse aussi le haut de la fourchette...
+      expect(fed, lessThan(fasted * 0.95));
+      // ... mais moins que dans l'estimation réaliste.
+      expect(fed, greaterThan(realFed * 1.1));
     });
 
     test('élimination du profil gardée si plus lente', () {
