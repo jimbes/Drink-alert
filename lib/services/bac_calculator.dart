@@ -1,0 +1,185 @@
+import 'dart:math' as math;
+
+import '../models/drink.dart';
+import '../models/profile.dart';
+
+class BacPoint {
+  const BacPoint(this.time, this.bac);
+  final DateTime time;
+
+  /// Alcoolémie en g/L de sang.
+  final double bac;
+}
+
+class BacEstimate {
+  const BacEstimate({
+    required this.current,
+    required this.peak,
+    required this.peakAt,
+    required this.belowLimitAt,
+    required this.soberAt,
+    required this.curve,
+  });
+
+  static const empty = BacEstimate(
+    current: 0,
+    peak: 0,
+    peakAt: null,
+    belowLimitAt: null,
+    soberAt: null,
+    curve: [],
+  );
+
+  /// Alcoolémie estimée maintenant (g/L).
+  final double current;
+
+  /// Pic de l'épisode en cours (g/L) et son heure.
+  final double peak;
+  final DateTime? peakAt;
+
+  /// Heure à partir de laquelle le taux reste sous le seuil légal.
+  /// Null si le taux est déjà, et restera, sous le seuil.
+  final DateTime? belowLimitAt;
+
+  /// Heure du retour à 0. Null si le taux est déjà à 0.
+  final DateTime? soberAt;
+
+  /// Courbe de l'épisode en cours, du premier verre au retour à 0.
+  final List<BacPoint> curve;
+
+  bool get isActive => curve.isNotEmpty;
+}
+
+/// Estimation de l'alcoolémie par la formule de Watson.
+///
+/// Modèle :
+/// - chaque verre est absorbé linéairement sur [absorption] ;
+/// - l'alcool absorbé se répartit dans l'eau corporelle (Watson) ;
+/// - l'élimination suit une cinétique de Michaelis-Menten : quasi constante
+///   à [Profile.eliminationRate] g/L par heure dès que le taux dépasse
+///   ~0,2 g/L, plus lente près de 0 (constante [km]).
+///
+/// Résultat indicatif : il ne remplace pas un éthylotest.
+class BacCalculator {
+  const BacCalculator({
+    this.absorption = const Duration(minutes: 45),
+    this.km = 0.05,
+    this.lookBack = const Duration(hours: 48),
+    this.curveStep = const Duration(minutes: 5),
+  });
+
+  final Duration absorption;
+
+  /// Constante de Michaelis (g/L).
+  final double km;
+  final Duration lookBack;
+  final Duration curveStep;
+
+  /// En dessous, le taux est considéré comme nul.
+  static const double zeroThreshold = 0.005;
+
+  BacEstimate estimate({
+    required Profile profile,
+    required List<Drink> drinks,
+    required DateTime now,
+  }) {
+    final nowMin = _floorToMinute(now);
+    final relevant = drinks
+        .where((d) =>
+            !d.time.isBefore(nowMin.subtract(lookBack)) && !d.time.isAfter(now))
+        .map((d) => (start: _floorToMinute(d.time), units: d.units))
+        .toList()
+      ..sort((a, b) => a.start.compareTo(b.start));
+    if (relevant.isEmpty) return BacEstimate.empty;
+
+    final absMin = math.max(1, absorption.inMinutes);
+    final vmaxPerMinute = profile.eliminationRate / 60;
+    final bacPerGram = profile.bacPerGram;
+    final start = relevant.first.start;
+    final end = nowMin.add(const Duration(hours: 48)); // garde-fou
+    final stepMin = math.max(1, curveStep.inMinutes);
+
+    double bac = 0;
+    double current = 0;
+    double peak = 0;
+    DateTime? peakAt;
+    DateTime? lastAboveLimit;
+    DateTime? lastAboveZero;
+    DateTime? episodeStart;
+    var curve = <BacPoint>[];
+
+    for (var t = start;
+        !t.isAfter(end);
+        t = t.add(const Duration(minutes: 1))) {
+      double added = 0;
+      for (final d in relevant) {
+        final elapsed = t.difference(d.start).inMinutes;
+        if (elapsed >= 0 && elapsed < absMin) {
+          added += d.units * profile.gramsPerUnit / absMin * bacPerGram;
+        }
+      }
+      final absorbing = added > 0;
+
+      // Début d'un nouvel épisode : courbe vierge.
+      if (bac <= 0 && absorbing) {
+        episodeStart = t;
+        curve = [BacPoint(t, 0)];
+        peak = 0;
+        peakAt = null;
+        lastAboveLimit = null;
+        lastAboveZero = null;
+      }
+
+      final elimination = vmaxPerMinute * bac / (km + bac);
+      bac = math.max(0, bac + added - elimination);
+      if (!absorbing && bac < zeroThreshold) bac = 0;
+
+      if (episodeStart != null) {
+        if (bac > peak) {
+          peak = bac;
+          peakAt = t;
+        }
+        if (bac > profile.legalLimit) lastAboveLimit = t;
+        if (bac > 0) lastAboveZero = t;
+        if (t.difference(episodeStart).inMinutes % stepMin == 0 ||
+            t == nowMin ||
+            bac == 0) {
+          curve.add(BacPoint(t, bac));
+        }
+      }
+
+      if (t == nowMin) current = bac;
+      if (!t.isBefore(nowMin) && bac == 0 && !absorbing) break;
+    }
+
+    if (current <= 0) return BacEstimate.empty;
+
+    DateTime? nextMinute(DateTime? t) => t?.add(const Duration(minutes: 1));
+
+    return BacEstimate(
+      current: current,
+      peak: peak,
+      peakAt: peakAt,
+      belowLimitAt: (lastAboveLimit != null && !lastAboveLimit.isBefore(nowMin))
+          ? nextMinute(lastAboveLimit)
+          : null,
+      soberAt: nextMinute(lastAboveZero),
+      curve: _dedupe(curve),
+    );
+  }
+
+  static DateTime _floorToMinute(DateTime t) =>
+      DateTime(t.year, t.month, t.day, t.hour, t.minute);
+
+  static List<BacPoint> _dedupe(List<BacPoint> points) {
+    final out = <BacPoint>[];
+    for (final p in points) {
+      if (out.isNotEmpty && out.last.time == p.time) {
+        out[out.length - 1] = p;
+      } else {
+        out.add(p);
+      }
+    }
+    return out;
+  }
+}

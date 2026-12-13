@@ -1,0 +1,84 @@
+# Drink Alert
+
+Application mobile (Flutter, Android et iOS) pour suivre sa consommation
+d'alcool et estimer son alcoolémie : taux actuel, heure de retour sous le
+seuil légal, heure du retour à 0 et courbe de décroissance.
+
+> Estimation théorique. Elle ne remplace pas un éthylotest.
+
+## Fonctionnalités (v0.1)
+
+- **Profil à l'initialisation** : sexe, âge, taille, poids. Il est enregistré
+  sur l'appareil et modifiable dans l'onglet Profil.
+- **Ajout rapide** : boutons `+1 unité` et `+½ unité`. Le bouton horloge
+  permet de saisir une autre quantité ou une heure passée. Chaque ajout
+  peut être annulé.
+- **Suivi** : taux actuel (g/L de sang et mg/L d'air expiré), heure de
+  passage sous le seuil, heure du retour à 0, pic estimé, courbe.
+- **Historique** : consommations regroupées par soirée (une soirée court
+  jusqu'à 6 h le lendemain). Glisser une ligne vers la gauche pour la supprimer.
+- **Réglages** dans le profil : grammes d'alcool par unité (10 g par défaut,
+  verre standard en France), seuil légal (0,5 ou 0,2 g/L), vitesse
+  d'élimination (0,15 g/L/h par défaut).
+- Stockage **local uniquement** (`shared_preferences`), sans cloud.
+
+## Modèle de calcul
+
+`lib/services/bac_calculator.dart`, simulé minute par minute :
+
+1. **Eau corporelle totale (Watson)**
+   - homme : `2,447 − 0,09516 × âge + 0,1074 × taille + 0,3362 × poids`
+   - femme : `−2,097 + 0,1069 × taille + 0,2466 × poids`
+2. **Apport** : `grammes × 0,8 / eau corporelle` (g/L de sang), absorbé
+   linéairement sur 45 min après chaque verre.
+3. **Élimination** de type Michaelis-Menten : environ 0,15 g/L/h au-dessus
+   de 0,2 g/L, plus lente près de 0 (Km = 0,05 g/L). Avec une élimination
+   strictement linéaire, une demi-unité bue lentement n'apparaîtrait jamais
+   sur la courbe.
+
+## Design
+
+Le thème suit le **Besse Design System** :
+
+- `lib/theme/besse_tokens.dart` : tokens (couleurs, espacements, rayons,
+  polices, durées) ;
+- `lib/theme/besse_theme.dart` : thèmes clair et sombre de Material, plus
+  les couleurs sémantiques via `context.besse`.
+
+Les écrans n'utilisent aucune valeur hexadécimale en dur. Pour activer les
+polices Newsreader et Mulish, déposer les fichiers `.ttf` dans
+`assets/fonts/` et décommenter la section `fonts` de `pubspec.yaml`.
+Sans elles, la police système est utilisée.
+
+## Lancer le projet
+
+```bash
+flutter pub get
+flutter test
+flutter run            # appareil Android ou iOS branché, ou émulateur
+flutter build apk      # APK Android
+```
+
+Le build iOS nécessite un Mac avec Xcode.
+
+## Structure
+
+```
+lib/
+  main.dart, app.dart        démarrage, navigation, thème
+  models/                    Profile, Drink
+  services/bac_calculator.dart
+  data/local_store.dart      sauvegarde locale
+  state/                     AppState (ChangeNotifier) + AppScope
+  screens/                   onboarding, suivi, historique, profil
+  widgets/                   formulaire de profil, courbe, ajout libre
+  theme/                     tokens et thème Besse
+test/                        tests du calcul + test du parcours complet
+```
+
+## Pistes suivantes
+
+- Notification à l'heure du retour sous le seuil.
+- Option « à jeun / pendant un repas » (vitesse d'absorption).
+- Types de boissons prédéfinis (bière, vin, cocktail) convertis en unités.
+- Polices et composants Besse finalisés.

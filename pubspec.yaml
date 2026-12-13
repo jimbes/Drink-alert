@@ -1,0 +1,33 @@
+name: drink_alert
+description: Suivi de consommation d'alcool et estimation de l'alcoolémie.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  material_ui: ^1.1.0
+  shared_preferences: ^2.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  # Polices du Besse Design System (Newsreader + Mulish).
+  # Déposer les fichiers .ttf dans assets/fonts/ puis décommenter :
+  # fonts:
+  #   - family: Newsreader
+  #     fonts:
+  #       - asset: assets/fonts/Newsreader-Variable.ttf
+  #   - family: Mulish
+  #     fonts:
+  #       - asset: assets/fonts/Mulish-Variable.ttf
