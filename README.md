@@ -6,6 +6,18 @@ seuil légal, heure du retour à 0 et courbe de décroissance.
 
 > Estimation théorique. Elle ne remplace pas un éthylotest.
 
+## Télécharger (Android)
+
+**[Télécharger la dernière version (drink-alert.apk)](https://github.com/jimbes/Drink-alert/releases/latest/download/drink-alert.apk)**
+
+Ou scanner ce QR code avec le téléphone :
+
+<img src="docs/download-qr.png" alt="QR code vers drink-alert.apk" width="180">
+
+Ouvrir le fichier téléchargé, puis autoriser l'installation depuis cette
+source si Android le demande. Toutes les versions et leurs changements :
+[Releases](https://github.com/jimbes/Drink-alert/releases).
+
 ## Fonctionnalités (v0.1)
 
 - **Profil à l'initialisation** : sexe, âge, taille, poids. Il est enregistré
@@ -111,17 +123,26 @@ flutter build apk      # APK Android
 
 Le build iOS nécessite un Mac avec Xcode.
 
-## CI (GitHub Actions)
+## CI et releases (GitHub Actions)
 
 `.github/workflows/ci.yml`, à chaque push et pull request :
 
 1. formatage, `flutter analyze`, `flutter test` ;
-2. build de l'APK release, téléchargeable dans l'onglet **Actions** du dépôt
-   (artefact `drink-alert-apk`, conservé 30 jours) ;
-3. sur un tag `v*` (ex. `v0.2.0`), l'APK est aussi joint à la release GitHub.
+2. build de l'APK release, disponible comme artefact du run (30 jours) ;
+3. **release GitHub** à chaque push sur la branche par défaut, sur un tag
+   `v*` ou au lancement manuel (Actions > CI > Run workflow) :
+   - tag `v<version>-build.<n>` (ou le tag `v*` poussé) ;
+   - notes : mode d'installation et liste des commits depuis la release
+     précédente ;
+   - l'APK sous deux noms : versionné, et `drink-alert.apk`, ce qui donne
+     le lien fixe vers la dernière version ;
+   - seules les 10 dernières releases automatiques sont gardées (les
+     releases de tags `v*` restent).
 
 Le numéro de build (versionCode) est le numéro du run, donc chaque APK
-peut s'installer par-dessus le précédent.
+peut s'installer par-dessus le précédent. Pour changer de version affichée,
+modifier `version:` dans `pubspec.yaml` ; pour une version « officielle »,
+pousser un tag : `git tag v0.2.0 && git push origin v0.2.0`.
 
 ### Clé de signature (à faire une fois)
 
