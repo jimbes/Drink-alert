@@ -63,6 +63,43 @@ flutter build apk      # APK Android
 
 Le build iOS nécessite un Mac avec Xcode.
 
+## CI (GitHub Actions)
+
+`.github/workflows/ci.yml`, à chaque push et pull request :
+
+1. formatage, `flutter analyze`, `flutter test` ;
+2. build de l'APK release, téléchargeable dans l'onglet **Actions** du dépôt
+   (artefact `drink-alert-apk`, conservé 30 jours) ;
+3. sur un tag `v*` (ex. `v0.2.0`), l'APK est aussi joint à la release GitHub.
+
+Le numéro de build (versionCode) est le numéro du run, donc chaque APK
+peut s'installer par-dessus le précédent.
+
+### Clé de signature (à faire une fois)
+
+Sans clé, l'APK est signé avec une clé de debug qui change à chaque run.
+Android refuse alors la mise à jour et il faut désinstaller l'appli, ce qui
+efface le profil et l'historique. Pour une clé stable :
+
+```bash
+keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 \
+  -validity 10000 -alias upload
+base64 -w0 upload-keystore.jks   # macOS : base64 -i upload-keystore.jks
+```
+
+Puis, dans GitHub > Settings > Secrets and variables > Actions :
+
+| Secret | Valeur |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | sortie de la commande `base64` |
+| `ANDROID_KEYSTORE_PASSWORD` | mot de passe du keystore |
+| `ANDROID_KEY_ALIAS` | `upload` |
+| `ANDROID_KEY_PASSWORD` | mot de passe de la clé (si différent) |
+
+Conserver `upload-keystore.jks` en lieu sûr : sans lui, impossible de
+publier une mise à jour. En local, le même mécanisme lit
+`android/key.properties` (ignoré par git).
+
 ## Structure
 
 ```
@@ -76,6 +113,7 @@ lib/
   widgets/                   formulaire de profil, courbe, ajout libre
   theme/                     tokens et thème Besse
 test/                        tests du calcul + test du parcours complet
+.github/workflows/ci.yml     analyse, tests, APK
 ```
 
 ## Pistes suivantes
