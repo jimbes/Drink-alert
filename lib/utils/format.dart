@@ -46,9 +46,3 @@ String formatDuration(Duration d) {
   if (m == 0) return '$h h';
   return '$h h ${m.toString().padLeft(2, '0')} min';
 }
-
-/// « Samedi 12 décembre »
-String formatDay(DateTime t) {
-  final s = DateFormat('EEEE d MMMM', 'fr_FR').format(t);
-  return s[0].toUpperCase() + s.substring(1);
-}

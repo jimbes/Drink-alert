@@ -41,8 +41,6 @@ source si Android le demande. Toutes les versions et leurs changements :
   suppression. La permission est demandée au premier verre. Sur Android,
   elle n'arrive jamais en avance mais peut arriver quelques minutes plus
   tard si le téléphone est en veille.
-- **Historique** : consommations regroupées par soirée (une soirée court
-  jusqu'à 6 h le lendemain). Glisser une ligne vers la gauche pour la supprimer.
 - **Taux en direct** : recalculé chaque seconde (interpolé entre les
   minutes de la simulation), avec 2, 3 ou 4 décimales au choix (3 par
   défaut). Le seuil est affiché en g/L de sang et en mg/L d'air expiré
@@ -172,7 +170,7 @@ pousser un tag : `git tag v0.2.0 && git push origin v0.2.0`.
 
 Sans clé, l'APK est signé avec une clé de debug qui change à chaque run.
 Android refuse alors la mise à jour et il faut désinstaller l'appli, ce qui
-efface le profil et l'historique. Pour une clé stable :
+efface le profil et les consommations. Pour une clé stable :
 
 ```bash
 keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 \
@@ -202,7 +200,7 @@ lib/
   services/bac_calculator.dart
   data/local_store.dart      sauvegarde locale
   state/                     AppState (ChangeNotifier) + AppScope
-  screens/                   onboarding, suivi, historique, profil
+  screens/                   onboarding, suivi, profil
   widgets/                   formulaire de profil, courbe, ajout libre
   theme/                     tokens et thème Besse
 test/                        tests du calcul + test du parcours complet

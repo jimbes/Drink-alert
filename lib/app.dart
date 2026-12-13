@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/history_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/profile_screen.dart';
@@ -56,14 +55,13 @@ class _ShellState extends State<_Shell> {
     return Scaffold(
       body: IndexedStack(
         index: _index,
-        children: const [HomeScreen(), HistoryScreen(), ProfileScreen()],
+        children: const [HomeScreen(), ProfileScreen()],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.show_chart), label: 'Suivi'),
-          NavigationDestination(icon: Icon(Icons.history), label: 'Historique'),
           NavigationDestination(
               icon: Icon(Icons.person_outline), label: 'Profil'),
         ],
