@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drink Alert : votre alcoolémie estimée, verre après verre</title>
+  <meta name="description" content="Drink Alert calcule une estimation de votre alcoolémie à partir de vos verres, de vos repas et de votre profil. Un calcul indicatif, qui ne remplace ni un éthylotest homologué ni un avis médical.">
+  <link rel="canonical" href="https://drink-alert.besse.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Drink Alert : votre alcoolémie estimée, verre après verre">
+  <meta property="og:description" content="Suivez vos verres et vos repas, voyez une estimation de votre taux et l'heure à laquelle il redescend sous le seuil légal.">
+  <meta property="og:url" content="https://drink-alert.besse.dev/">
+  <meta property="og:image" content="https://drink-alert.besse.dev/assets/img/partage.jpg">
+  <meta property="og:locale" content="fr_FR">
+  <meta name="theme-color" content="#6c4bff">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/mulish-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+
+<div class="notice-strip">
+  Drink Alert fait un calcul, pas une mesure. Il ne remplace ni un éthylotest homologué ni un avis médical.
+  <a href="#prevention">En savoir plus</a>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="/"><img src="/assets/img/icon-512.png" alt="" width="36" height="36">Drink Alert</a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#fonctionnalites">Fonctionnalités</a>
+        <a href="#calcul">Le calcul</a>
+        <a href="#prevention">Prévention</a>
+        <a href="#telecharger">Télécharger</a>
+      </nav>
+    </div>
+    <div class="hero-grid">
+      <div class="hero-text">
+        <h1>Votre alcoolémie estimée, verre après verre</h1>
+        <p class="lead">Ajoutez vos verres et vos repas. Drink Alert calcule votre taux le plus probable, jusqu'où il peut aller, et l'heure à laquelle il repasse sous le seuil légal.</p>
+        <div class="actions">
+          <a class="btn btn-light" href="https://github.com/jimbes/Drink-alert/releases/latest/download/drink-alert.apk">Télécharger pour Android</a>
+          <a class="btn btn-ghost" href="#calcul">Comment c'est calculé</a>
+        </div>
+        <p class="hint">Gratuit, sans compte, sans publicité. Bientôt sur Google Play et l'App Store.</p>
+      </div>
+      <div class="hero-phones" aria-hidden="true">
+        <div class="phone p1"><img src="/assets/img/home.webp" alt="" width="640" height="1387"></div>
+        <div class="phone p2"><img src="/assets/img/home-dark.webp" alt="" width="640" height="1387"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section id="fonctionnalites">
+  <div class="wrap">
+    <p class="eyebrow">Fonctionnalités</p>
+    <h2>Pensé pour suivre une soirée, simplement</h2>
+    <p class="intro">Un bouton pour ajouter un verre, un pour le repas. Le reste se met à jour tout seul, chaque seconde.</p>
+    <div class="features">
+      <div class="feature">
+        <div class="phone"><img src="/assets/img/home.webp" alt="Écran de suivi : taux estimé de 0,313 g/L, jusqu'à 0,539 g/L, avec les heures de retour sous le seuil et de retour à 0" width="640" height="1387" loading="lazy"></div>
+        <h3>Un taux en direct, avec une fourchette</h3>
+        <p>Le taux le plus probable, et jusqu'où il peut aller si l'alcool passe plus vite dans le sang. Avec l'heure de retour sous le seuil et de retour à 0.</p>
+      </div>
+      <div class="feature">
+        <div class="phone"><img src="/assets/img/chart.webp" alt="Courbe de l'alcoolémie dans le temps, avec chaque verre et le repas marqués" width="640" height="1387" loading="lazy"></div>
+        <h3>Chaque verre et chaque repas comptent</h3>
+        <p>La courbe suit vos prises dans le temps. Un verre bu plus tard la fait remonter, un repas ralentit l'absorption.</p>
+      </div>
+      <div class="feature">
+        <div class="phone"><img src="/assets/img/adjust.webp" alt="Ajout d'un verre : appui long sur le bouton et glissement pour choisir 1,5 unité" width="640" height="1387" loading="lazy"></div>
+        <h3>Un verre ajouté en un geste</h3>
+        <p>Appui simple : 1 unité. Appui long puis glisser vers le haut ou le bas pour ajuster au dixième près.</p>
+      </div>
+      <div class="feature">
+        <div class="phone"><img src="/assets/img/notif.webp" alt="Écran de suivi juste après le retour sous 0,5 g/L" width="640" height="1387" loading="lazy"></div>
+        <h3>Une notification sous le seuil</h3>
+        <p>Drink Alert vous prévient quand le taux estimé repasse sous 0,5 g/L, et rappelle l'heure au plus tard.</p>
+      </div>
+      <div class="feature">
+        <div class="phone"><img src="/assets/img/profile.webp" alt="Écran du profil : sexe, âge, taille, poids, seuil légal et réglages" width="640" height="1387" loading="lazy"></div>
+        <h3>Un calcul adapté à vous</h3>
+        <p>Sexe, âge, taille et poids. Seuil de 0,5 g/L, ou 0,2 g/L pour les permis probatoires.</p>
+      </div>
+      <div class="feature">
+        <div class="phone"><img src="/assets/img/home-dark.webp" alt="Écran de suivi en mode sombre" width="640" height="1387" loading="lazy"></div>
+        <h3>Vos données restent sur le téléphone</h3>
+        <p>Pas de compte, pas de serveur, pas de publicité. Mode sombre automatique.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="calcul" class="alt">
+  <div class="wrap">
+    <p class="eyebrow">Le calcul</p>
+    <h2>Une estimation théorique, minute par minute</h2>
+    <p class="intro">Drink Alert ne mesure rien : il applique des formules publiées dans la littérature scientifique à ce que vous saisissez. Le résultat est une estimation.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>Votre profil</h3>
+        <p>L'alcool se répartit dans l'eau du corps. Sa quantité est estimée par la formule de Watson, à partir du sexe, de l'âge, de la taille et du poids.</p>
+      </div>
+      <div class="card">
+        <h3>L'absorption de chaque verre</h3>
+        <p>Chaque verre passe progressivement dans le sang, en 45 minutes environ à jeun. Un verre ajouté pendant la baisse fait remonter la courbe.</p>
+      </div>
+      <div class="card">
+        <h3>L'effet du repas</h3>
+        <p>Avec un repas, l'alcool passe plus lentement et une partie est dégradée avant d'atteindre le sang : le pic est plus bas et plus tardif.</p>
+      </div>
+      <div class="card">
+        <h3>L'élimination</h3>
+        <p>Le foie élimine en moyenne 0,15 g/L par heure, selon les personnes entre 0,10 et 0,20. Ce réglage est modifiable dans le profil.</p>
+      </div>
+      <div class="card">
+        <h3>La fourchette « jusqu'à »</h3>
+        <p>À côté du taux le plus probable, Drink Alert affiche un scénario haut : alcool passé plus vite dans le sang, effet du repas minimal, élimination lente.</p>
+      </div>
+      <div class="card">
+        <h3>Ce que le calcul ignore</h3>
+        <p>Fatigue, médicaments, état de santé, grossesse, maladies du foie, habitudes de consommation, erreurs de saisie. Votre taux réel peut donc être différent, y compris plus élevé.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="prevention">
+  <div class="wrap">
+    <div class="warning">
+      <p class="eyebrow">Prévention</p>
+      <h2>Un calcul, pas une mesure ni un avis médical</h2>
+      <p>Drink Alert donne une <strong>estimation théorique</strong>, obtenue par calcul. Elle ne remplace <strong>en aucun cas</strong> un éthylotest ou un éthylomètre homologué, une prise de sang, ni l'avis d'un médecin ou d'un professionnel de santé.</p>
+      <p>Ne vous servez jamais de Drink Alert pour décider si vous pouvez conduire. Le seul taux sans risque au volant est zéro. <strong>En cas de doute, ne prenez pas le volant</strong> : passez le relais, prenez un taxi ou les transports, ou attendez.</p>
+      <p>Drink Alert n'est pas un dispositif médical. Il est réservé aux personnes majeures. Voir les <a href="/cgu.html">conditions générales d'utilisation</a>.</p>
+    </div>
+
+    <h2 style="margin-top: var(--s11)">Les seuils légaux en France</h2>
+    <table>
+      <thead><tr><th>Conducteurs</th><th>Dans le sang</th><th>Dans l'air expiré</th></tr></thead>
+      <tbody>
+        <tr><td>Cas général</td><td class="num">0,5 g/L</td><td class="num">0,25 mg/L</td></tr>
+        <tr><td>Permis probatoire, conducteurs de transport en commun</td><td class="num">0,2 g/L</td><td class="num">0,10 mg/L</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top: var(--s6); color: var(--ink-2)">Un verre standard contient 10 g d'alcool pur : 25 cl de bière à 5 %, 10 cl de vin à 12 % ou 3 cl d'alcool fort à 40 %.</p>
+
+    <h2 style="margin-top: var(--s11)">Besoin d'en parler ?</h2>
+    <div class="help">
+      <div class="card">
+        <h3>Alcool Info Service</h3>
+        <strong>0 980 980 930</strong>
+        <p>Appel anonyme et non surtaxé, 7 jours sur 7, de 8 h à 2 h. Aussi sur <a href="https://www.alcool-info-service.fr">alcool-info-service.fr</a>.</p>
+      </div>
+      <div class="card">
+        <h3>Urgence médicale</h3>
+        <strong>15 ou 112</strong>
+        <p>Malaise, perte de connaissance, vomissements répétés : appelez le Samu, et ne laissez pas la personne seule.</p>
+      </div>
+      <div class="card">
+        <h3>Votre médecin</h3>
+        <strong>&nbsp;</strong>
+        <p>Pour toute question sur votre consommation ou votre santé, c'est lui qui peut vous conseiller.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="telecharger">
+  <div class="wrap">
+    <div class="download">
+      <img src="/assets/img/icon-512.png" alt="Icône de Drink Alert" width="112" height="112">
+      <div>
+        <h2>Télécharger Drink Alert</h2>
+        <p>Android : téléchargez le fichier d'installation, puis autorisez l'installation depuis votre navigateur si le téléphone le demande. Google Play et l'App Store arrivent bientôt.</p>
+        <div class="actions">
+          <a class="btn btn-light" href="https://github.com/jimbes/Drink-alert/releases/latest/download/drink-alert.apk">Télécharger pour Android</a>
+        </div>
+        <p class="hint" style="margin-top: var(--s6)">En téléchargeant l'appli, vous acceptez les <a href="/cgu.html" style="color:#fff">conditions générales d'utilisation</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Drink Alert © 2026. Estimation indicative : en cas de doute, ne prenez pas le volant.</span>
+    <nav aria-label="Informations légales">
+      <a href="/cgu.html">Conditions générales</a>
+      <a href="/confidentialite.html">Confidentialité</a>
+      <a href="/mentions-legales.html">Mentions légales</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://drink-alert.besse.dev/sitemap.xml

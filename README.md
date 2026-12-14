@@ -207,6 +207,27 @@ Conserver `upload-keystore.jks` en lieu sûr : sans lui, impossible de
 publier une mise à jour. En local, le même mécanisme lit
 `android/key.properties` (ignoré par git).
 
+## Site de présentation
+
+`site/` : site statique de drink-alert.besse.dev (présentation, conditions
+générales, politique de confidentialité, mentions légales), sans cookie ni
+ressource tierce. Aperçu local : `python3 -m http.server -d site`.
+
+Publication sur N0C (PlanetHoster) par le workflow `Site`, à chaque
+changement de `site/` :
+
+1. Dans N0C, créer le sous-domaine `drink-alert.besse.dev` (Domaines,
+   Sous-domaines), noter son dossier et activer le certificat SSL.
+2. Créer un compte FTP limité à ce dossier.
+3. Dans GitHub (Settings, Secrets and variables, Actions), ajouter
+   `N0C_FTP_HOST`, `N0C_FTP_USER`, `N0C_FTP_PASSWORD` et `N0C_SITE_DIR`
+   (le dossier du sous-domaine, vu depuis le compte FTP).
+4. Relancer le workflow `Site` (Actions, Run workflow).
+
+Avant la mise en ligne, compléter les champs surlignés en jaune (éditeur,
+contact, coordonnées de l'hébergeur) dans `mentions-legales.html`,
+`cgu.html` et `confidentialite.html`.
+
 ## Fiches des stores
 
 Captures Google Play et App Store, bannière et icône dans `store/`
