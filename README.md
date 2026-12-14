@@ -207,6 +207,12 @@ Conserver `upload-keystore.jks` en lieu sûr : sans lui, impossible de
 publier une mise à jour. En local, le même mécanisme lit
 `android/key.properties` (ignoré par git).
 
+## Fiches des stores
+
+Captures Google Play et App Store, bannière et icône dans `store/`
+(détails et régénération : `store/README.md`). L'appli iOS est déclarée
+iPhone uniquement.
+
 ## Structure
 
 ```
