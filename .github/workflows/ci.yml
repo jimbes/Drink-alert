@@ -127,7 +127,8 @@ jobs:
 
       - name: App Bundle non publié
         if: steps.sign.outputs.release != 'true'
-        run: echo "::warning::App Bundle non publié : il faut les secrets ANDROID_KEYSTORE_* pour le signer avec la clé d'importation Google Play."
+        run: |
+          echo "::warning::App Bundle non publié : il faut les secrets ANDROID_KEYSTORE_* pour le signer avec la clé d'importation Google Play."
 
       # Release GitHub : à chaque push sur la branche par défaut, sur un tag
       # v* ou au lancement manuel. L'APK y est aussi publié sous le nom fixe
