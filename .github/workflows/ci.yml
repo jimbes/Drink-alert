@@ -105,6 +105,49 @@ jobs:
       - name: Build App Bundle (Google Play)
         run: flutter build appbundle --release --build-number=${{ github.run_number }}
 
+      # Vérifie la signature du bundle : avec les secrets, elle doit venir de
+      # la clé d'importation (même empreinte que le keystore), jamais de la
+      # clé de debug. L'empreinte SHA-256 (publique) est affichée dans le
+      # résumé du run, pour la comparer à celle de la Play Console.
+      - name: Vérifier la signature de l'App Bundle
+        env:
+          RELEASE: ${{ steps.sign.outputs.release }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          AAB=build/app/outputs/bundle/release/app-release.aab
+          CERT=$(keytool -printcert -jarfile "$AAB")
+          OWNER=$(echo "$CERT" | grep -m1 '^Owner:' | sed 's/^Owner: //')
+          SHA=$(echo "$CERT" | grep -m1 'SHA256:' | sed 's/.*SHA256: //')
+          if [ -z "$SHA" ]; then
+            echo "::error::App Bundle non signé."
+            exit 1
+          fi
+          echo "Signataire : $OWNER"
+          echo "SHA-256 : $SHA"
+          if [ "$RELEASE" != "true" ]; then
+            echo "Pas de clé d'importation : signature de debug, attendue ici."
+            exit 0
+          fi
+          if echo "$OWNER" | grep -q 'CN=Android Debug'; then
+            echo "::error::App Bundle signé avec la clé de debug malgré les secrets."
+            exit 1
+          fi
+          KEY_SHA=$(keytool -list -v -keystore android/app/upload-keystore.jks \
+            -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" \
+            | grep -m1 'SHA256:' | sed 's/.*SHA256: //')
+          if [ "$SHA" != "$KEY_SHA" ]; then
+            echo "::error::La signature du bundle ne correspond pas au keystore des secrets."
+            exit 1
+          fi
+          {
+            echo "### Signature de l'App Bundle"
+            echo
+            echo "Clé d'importation vérifiée. Signataire : $OWNER"
+            echo
+            echo "Empreinte SHA-256 : \`$SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Renommer l'App Bundle
         id: aab
         if: steps.sign.outputs.release == 'true'
