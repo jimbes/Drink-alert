@@ -78,6 +78,19 @@ confidentialité.
     Drink Alert est réservé aux personnes majeures.
     Besoin d'en parler ? Alcool Info Service : 0 980 980 930 (anonyme et non surtaxé).
 
+## Notes de version 1.0.0 (500 caractères au maximum)
+
+    <fr-FR>
+    Première version de Drink Alert.
+    - Taux d'alcool estimé en direct, avec une fourchette haute.
+    - Heure de retour sous le seuil et heure de retour à zéro.
+    - Courbe verre par verre ; les repas sont pris en compte.
+    - Ajout d'un verre en un geste : appui long et glisser pour ajuster.
+    - Notification quand le taux repasse sous le seuil.
+    - Données gardées sur le téléphone, sans compte.
+    Un calcul, pas une mesure : ne remplace pas un éthylotest.
+    </fr-FR>
+
 ## Visuels
 
 | Store | Fichiers |
