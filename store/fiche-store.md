@@ -10,7 +10,7 @@ Connect. Les longueurs indiquées respectent les limites de chaque champ.
 | Nom | Drink Alert |
 | Identifiant Android (`applicationId`) | `com.besse.drinkalert` |
 | Bundle ID iOS | `com.besse.drinkalert` |
-| Version | 0.1.0 (passer à 1.0.0 pour la première publication) |
+| Version | 1.0.0 (code de version : numéro du run de CI) |
 | Langue principale | Français (France) |
 | Prix | Gratuit, sans publicité, sans achat intégré |
 | Appareils | Téléphones Android ; iPhone uniquement (pas d'iPad) |

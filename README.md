@@ -18,7 +18,7 @@ Ouvrir le fichier téléchargé, puis autoriser l'installation depuis cette
 source si Android le demande. Toutes les versions et leurs changements :
 [Releases](https://github.com/jimbes/Drink-alert/releases).
 
-## Fonctionnalités (v0.1)
+## Fonctionnalités (v1.0)
 
 - **Profil à l'initialisation** : sexe, âge, taille, poids. Il est enregistré
   sur l'appareil et modifiable dans l'onglet Profil.
