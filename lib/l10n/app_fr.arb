@@ -1,0 +1,265 @@
+{
+  "@@locale": "fr",
+  "navTracking": "Suivi",
+  "navProfile": "Profil",
+  "onboardingTitle": "Votre profil",
+  "onboardingIntro": "Ces informations servent à estimer votre alcoolémie. Elles restent sur cet appareil.",
+  "save": "Enregistrer",
+  "profileSaved": "Profil enregistré",
+  "profileTitle": "Profil",
+  "homeTitle": "Alcoolémie",
+  "unitsAdded": "{form, select, one{{units} ajoutée} other{{units} ajoutées}}",
+  "@unitsAdded": {
+    "placeholders": {
+      "units": {
+        "type": "String"
+      },
+      "form": {
+        "type": "String"
+      }
+    }
+  },
+  "mealAdded": "Repas ajouté",
+  "chartCaption": "Zone claire : jusqu'où le taux peut aller si l'alcool passe plus vite dans le sang (repas compris, avec un effet minimal) et s'élimine lentement.",
+  "disclaimer": "Estimation théorique, variable selon l'alimentation, la fatigue et les médicaments. Elle ne remplace pas un éthylotest. En cas de doute, ne prenez pas le volant.",
+  "nowLabel": "MAINTENANT",
+  "upTo": "jusqu'à {value}",
+  "@upTo": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "trendRising": "en hausse",
+  "trendFalling": "en baisse",
+  "statusNone": "Aucun alcool estimé",
+  "statusAbove": "Au-dessus du seuil de {limit}",
+  "@statusAbove": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "statusWillExceed": "Va dépasser le seuil de {limit}",
+  "@statusWillExceed": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "statusMaybeAbove": "Peut-être au-dessus du seuil de {limit}",
+  "@statusMaybeAbove": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "statusBelow": "Sous le seuil de {limit}",
+  "@statusBelow": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "belowLimit": "Sous {limit}",
+  "@belowLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "belowLimitLatest": "Sous {limit} au plus tard",
+  "@belowLimitLatest": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "backToZero": "Retour à 0",
+  "backToZeroLatest": "Retour à 0 au plus tard",
+  "peak": "Pic {value}",
+  "@peak": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "peakRange": "Pic {value}\n(jusqu'à {upper})",
+  "@peakRange": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "upper": {
+        "type": "String"
+      }
+    }
+  },
+  "reached": "atteint",
+  "inDuration": "dans {duration}",
+  "@inDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "latestAt": "au plus tard {time}",
+  "@latestAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionTitle": "En cours",
+  "cancel": "Annuler",
+  "undo": "Annuler",
+  "releaseToCancel": "Relâchez pour ne rien ajouter",
+  "dragHint": "Glissez vers le haut ou le bas, relâchez pour ajouter",
+  "addOneHint": "Appui long puis glisser pour ajuster la quantité",
+  "meal": "Repas",
+  "customTooltip": "Autre quantité, heure ou repas passé",
+  "tomorrowAt": "demain {time}",
+  "@tomorrowAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "yesterdayAt": "hier {time}",
+  "@yesterdayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "units": "{form, select, one{{count} unité} other{{count} unités}}",
+  "@units": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "form": {
+        "type": "String"
+      }
+    }
+  },
+  "breath": "{value} d'air",
+  "@breath": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sex": "Sexe",
+  "female": "Femme",
+  "male": "Homme",
+  "valueRequired": "Valeur requise",
+  "rangeError": "Entre {min} et {max} {unit}",
+  "@rangeError": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "age": "Âge",
+  "yearsSuffix": "ans",
+  "height": "Taille",
+  "weight": "Poids",
+  "legalLimit": "Seuil légal",
+  "limitHelp": "{high} de sang = {highBreath} d'air expiré (éthylotest). {low} = {lowBreath} : permis probatoire et transport en commun.",
+  "@limitHelp": {
+    "placeholders": {
+      "high": {
+        "type": "String"
+      },
+      "highBreath": {
+        "type": "String"
+      },
+      "low": {
+        "type": "String"
+      },
+      "lowBreath": {
+        "type": "String"
+      }
+    }
+  },
+  "gramsPerUnit": "Alcool pur par unité",
+  "gramsHelp": "Verre standard en France : 10 g",
+  "eliminationTitle": "Vitesse d'élimination",
+  "eliminationHelp": "Moyenne : {avg}. Plage habituelle : {min} à {max}",
+  "@eliminationHelp": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "precisionTitle": "Précision du taux affiché",
+  "precisionHelp": "Avec 3 ou 4 décimales, le taux évolue à l'écran en direct. Cette précision est celle de l'affichage : le calcul reste une estimation.",
+  "language": "Langue",
+  "languageSystem": "Langue du téléphone",
+  "add": "Ajouter",
+  "alcohol": "Alcool",
+  "mealHelp": "Un repas ralentit l'absorption des verres pris dans les 3 h qui suivent : le pic est plus bas et plus tardif.",
+  "removeHalf": "Retirer une demi-unité",
+  "addHalf": "Ajouter une demi-unité",
+  "pureAlcohol": "{grams} g d'alcool pur",
+  "@pureAlcohol": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "time": "Heure",
+  "duringMeal": "pendant un repas",
+  "delete": "Supprimer",
+  "mealDeleted": "Repas supprimé",
+  "drinkDeleted": "Consommation supprimée",
+  "notifTitle": "Sous le seuil légal",
+  "notifBody": "Alcoolémie estimée sous {limit}.",
+  "@notifBody": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "notifLatest": "Au plus tard : {time}.",
+  "@notifLatest": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notifDisclaimer": "C'est une estimation : en cas de doute, ne prenez pas le volant.",
+  "notifChannel": "Seuil légal",
+  "notifChannelDesc": "Prévient quand l'alcoolémie estimée repasse sous le seuil"
+}

@@ -29,7 +29,7 @@ void main() {
   final scene = Platform.environment['SCENE']!;
   final out = Platform.environment['OUT']!;
   testWidgets(scene, (tester) async {
-    await initializeDateFormatting('fr_FR');
+    await initializeDateFormatting();
     const dir = '/opt/flutter/bin/cache/artifacts/material_fonts';
     await tester.runAsync(() async {
       for (final fam in ['Mulish', 'Newsreader', 'Roboto']) {
@@ -65,7 +65,10 @@ void main() {
       ])
         Drink(id: '$h$m', time: at(h, m), units: u),
     ]);
-    final state = AppState(store);
+    // Langue des écrans : LOCALE=de_DE, en_US…, français par défaut.
+    final parts = (Platform.environment['LOCALE'] ?? 'fr_FR').split('_');
+    final locale = Locale(parts[0], parts.length > 1 ? parts[1] : null);
+    final state = AppState(store, deviceLocales: () => [locale]);
     if (scene.contains('dark')) {
       tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
@@ -89,7 +92,7 @@ void main() {
         await tester.pump();
       }
     } else if (scene.startsWith('profile')) {
-      await tester.tap(find.text('Profil'));
+      await tester.tap(find.byIcon(Icons.person_outline));
       await tester.pump(const Duration(seconds: 1));
     }
     final boundary = tester

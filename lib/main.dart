@@ -8,7 +8,8 @@ import 'state/app_state.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await initializeDateFormatting('fr_FR');
+  // Formats de date de toutes les langues (choix possible dans le profil).
+  await initializeDateFormatting();
   final store = await LocalStore.open();
   final state = AppState(store, notifier: await LocalLimitNotifier.create());
   runApp(DrinkAlertApp(state: state));

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_localizations.dart';
 import '../theme/besse_tokens.dart';
 import '../utils/format.dart';
 
@@ -46,6 +47,7 @@ class _AddDrinkSheetState extends State<_AddDrinkSheet> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(
           BesseSpace.screenPadding,
@@ -56,29 +58,25 @@ class _AddDrinkSheetState extends State<_AddDrinkSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Ajouter', style: text.titleLarge),
+          Text(l10n.add, style: text.titleLarge),
           const SizedBox(height: BesseSpace.s6),
           SegmentedButton<bool>(
             showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: false, label: Text('Alcool')),
-              ButtonSegment(value: true, label: Text('Repas')),
+            segments: [
+              ButtonSegment(value: false, label: Text(l10n.alcohol)),
+              ButtonSegment(value: true, label: Text(l10n.meal)),
             ],
             selected: {_meal},
             onSelectionChanged: (s) => setState(() => _meal = s.first),
           ),
           const SizedBox(height: BesseSpace.s8),
           if (_meal)
-            Text(
-              'Un repas ralentit l\'absorption des verres pris dans les 3 h '
-              'qui suivent : le pic est plus bas et plus tardif.',
-              style: text.bodyMedium,
-            )
+            Text(l10n.mealHelp, style: text.bodyMedium)
           else
             Row(
               children: [
                 IconButton.outlined(
-                  tooltip: 'Retirer une demi-unité',
+                  tooltip: l10n.removeHalf,
                   onPressed:
                       _units > 0.5 ? () => setState(() => _units -= 0.5) : null,
                   icon: const Icon(Icons.remove),
@@ -88,13 +86,14 @@ class _AddDrinkSheetState extends State<_AddDrinkSheet> {
                     children: [
                       Text(unitsLabel(_units), style: text.headlineSmall),
                       Text(
-                          '${formatUnits(_units * widget.gramsPerUnit)} g d\'alcool pur',
+                          l10n.pureAlcohol(
+                              formatUnits(_units * widget.gramsPerUnit)),
                           style: text.bodySmall),
                     ],
                   ),
                 ),
                 IconButton.outlined(
-                  tooltip: 'Ajouter une demi-unité',
+                  tooltip: l10n.addHalf,
                   onPressed:
                       _units < 20 ? () => setState(() => _units += 0.5) : null,
                   icon: const Icon(Icons.add),
@@ -105,7 +104,7 @@ class _AddDrinkSheetState extends State<_AddDrinkSheet> {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.schedule),
-            title: const Text('Heure'),
+            title: Text(l10n.time),
             trailing: Text(formatTime(_time), style: text.titleMedium),
             onTap: _pickTime,
           ),
@@ -113,7 +112,7 @@ class _AddDrinkSheetState extends State<_AddDrinkSheet> {
           FilledButton(
             onPressed: () => Navigator.pop<DrinkEntry>(
                 context, (meal: _meal, units: _meal ? 0 : _units, time: _time)),
-            child: const Text('Ajouter'),
+            child: Text(l10n.add),
           ),
         ],
       ),

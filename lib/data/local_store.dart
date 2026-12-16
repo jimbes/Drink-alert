@@ -13,6 +13,7 @@ class LocalStore {
   static const _profileKey = 'profile.v1';
   static const _drinksKey = 'drinks.v1';
   static const _mealsKey = 'meals.v1';
+  static const _languageKey = 'language.v1';
 
   final SharedPreferences _prefs;
 
@@ -49,4 +50,11 @@ class LocalStore {
 
   Future<void> saveMeals(List<Meal> meals) => _prefs.setString(
       _mealsKey, jsonEncode(meals.map((m) => m.toJson()).toList()));
+
+  /// Langue choisie dans le profil ; null : celle du téléphone.
+  String? loadLanguage() => _prefs.getString(_languageKey);
+
+  Future<void> saveLanguage(String? language) => language == null
+      ? _prefs.remove(_languageKey)
+      : _prefs.setString(_languageKey, language);
 }

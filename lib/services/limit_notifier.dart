@@ -19,6 +19,19 @@ abstract class LimitNotifier {
   Future<void> cancel();
 }
 
+/// Texte de la notification « sous le seuil », dans la langue de l'appli.
+/// [latest] : haut de la fourchette, rappelé s'il est plus tardif.
+({String title, String body}) belowLimitMessage(
+    {required DateTime at, required double limit, DateTime? latest}) {
+  final parts = [
+    l10n.notifBody(formatLimit(limit)),
+    if (latest != null && latest.isAfter(at))
+      l10n.notifLatest(formatTime(latest, reference: at)),
+    l10n.notifDisclaimer,
+  ];
+  return (title: l10n.notifTitle, body: parts.join(' '));
+}
+
 /// Ne fait rien (tests, plateformes sans notifications).
 class NoopLimitNotifier implements LimitNotifier {
   const NoopLimitNotifier();
@@ -89,32 +102,26 @@ class LocalLimitNotifier implements LimitNotifier {
   @override
   Future<void> scheduleBelowLimit(
       {required DateTime at, required double limit, DateTime? latest}) async {
-    // Haut de la fourchette, si plus tardif.
-    final range = latest != null && latest.isAfter(at)
-        ? 'Au plus tard : ${formatTime(latest, reference: at)}. '
-        : '';
+    final message = belowLimitMessage(at: at, limit: limit, latest: latest);
     try {
       await _askPermissionOnce();
       await _plugin.cancel(id: _id);
       await _plugin.zonedSchedule(
         id: _id,
         scheduledDate: tz.TZDateTime.from(at, tz.local),
-        title: 'Sous le seuil légal',
-        body: 'Alcoolémie estimée sous ${formatLimit(limit)}. '
-            '$range'
-            'C\'est une estimation : en cas de doute, ne prenez pas le volant.',
-        notificationDetails: const NotificationDetails(
+        title: message.title,
+        body: message.body,
+        notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             _channelId,
-            'Seuil légal',
-            channelDescription:
-                'Prévient quand l\'alcoolémie estimée repasse sous le seuil',
+            l10n.notifChannel,
+            channelDescription: l10n.notifChannelDesc,
             importance: Importance.high,
             priority: Priority.high,
             icon: _smallIcon,
-            color: Color(0xFF6C4BFF),
+            color: const Color(0xFF6C4BFF),
           ),
-          iOS: DarwinNotificationDetails(),
+          iOS: const DarwinNotificationDetails(),
         ),
         // Jamais en avance ; peut arriver quelques minutes plus tard en
         // veille. Pas besoin de la permission « alarmes exactes ».

@@ -1,19 +1,21 @@
 import 'package:drink_alert/app.dart';
 import 'package:drink_alert/data/local_store.dart';
 import 'package:drink_alert/state/app_state.dart';
+import 'package:drink_alert/utils/format.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  setUpAll(() => initializeDateFormatting('fr_FR'));
+  setUpAll(() => initializeDateFormatting());
 
   testWidgets('profil saisi au démarrage, puis ajout d\'une unité',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
     final store = await LocalStore.open();
-    final state = AppState(store);
+    final state =
+        AppState(store, deviceLocales: () => const [Locale('fr', 'FR')]);
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
@@ -34,7 +36,7 @@ void main() {
     expect(state.hasProfile, isTrue);
     // Le profil est relu depuis le stockage local.
     expect((await LocalStore.open()).loadProfile()?.weightKg, 75);
-    expect(find.text('0,000 g/L'), findsOneWidget);
+    expect(find.text(formatBac(0, decimals: 3)), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('addOne')));
     await tester.pump();

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_localizations.dart';
+
 /// Durée d'affichage des confirmations.
 const confirmationDuration = Duration(seconds: 5);
 
@@ -16,6 +18,7 @@ void showConfirmation(BuildContext context, String message,
       persist: false,
       action: onUndo == null
           ? null
-          : SnackBarAction(label: 'Annuler', onPressed: onUndo),
+          : SnackBarAction(
+              label: AppLocalizations.of(context).undo, onPressed: onUndo),
     ));
 }

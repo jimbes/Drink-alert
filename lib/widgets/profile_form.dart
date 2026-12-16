@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/app_localizations.dart';
 import '../models/profile.dart';
 import '../theme/besse_theme.dart';
 import '../theme/besse_tokens.dart';
+import '../utils/format.dart';
 
 /// Formulaire de profil, partagé par l'initialisation et l'écran Profil.
 class ProfileForm extends StatefulWidget {
@@ -12,9 +14,15 @@ class ProfileForm extends StatefulWidget {
     this.initial,
     required this.submitLabel,
     required this.onSubmit,
+    this.defaultLegalLimit = Profile.defaultLegalLimit,
+    this.defaultGramsPerUnit = Profile.defaultGramsPerUnit,
   });
 
   final Profile? initial;
+
+  /// Valeurs proposées pour un nouveau profil (selon le pays).
+  final double defaultLegalLimit;
+  final double defaultGramsPerUnit;
   final String submitLabel;
   final ValueChanged<Profile> onSubmit;
 
@@ -25,7 +33,7 @@ class ProfileForm extends StatefulWidget {
 class _ProfileFormState extends State<ProfileForm> {
   final _formKey = GlobalKey<FormState>();
   late Sex? _sex = widget.initial?.sex;
-  late double _limit = widget.initial?.legalLimit ?? Profile.defaultLegalLimit;
+  late double _limit = widget.initial?.legalLimit ?? widget.defaultLegalLimit;
   late int _decimals =
       widget.initial?.displayDecimals ?? Profile.defaultDisplayDecimals;
   late final _age = TextEditingController(text: _str(widget.initial?.age));
@@ -34,17 +42,13 @@ class _ProfileFormState extends State<ProfileForm> {
   late final _weight =
       TextEditingController(text: _str(widget.initial?.weightKg));
   late final _grams = TextEditingController(
-      text: _str(widget.initial?.gramsPerUnit ?? Profile.defaultGramsPerUnit));
+      text: _str(widget.initial?.gramsPerUnit ?? widget.defaultGramsPerUnit));
   late final _elimination = TextEditingController(
       text: _str(
           widget.initial?.eliminationRate ?? Profile.defaultEliminationRate));
   bool _sexError = false;
 
-  static String _str(num? v) {
-    if (v == null) return '';
-    final s = v == v.roundToDouble() ? v.toInt().toString() : v.toString();
-    return s.replaceAll('.', ',');
-  }
+  static String _str(num? v) => v == null ? '' : formatPlain(v);
 
   static double? _parse(String s) =>
       double.tryParse(s.trim().replaceAll(',', '.'));
@@ -57,12 +61,13 @@ class _ProfileFormState extends State<ProfileForm> {
     super.dispose();
   }
 
-  String? Function(String?) _range(double min, double max, String unit) {
+  String? Function(String?) _range(
+      AppLocalizations l10n, double min, double max, String unit) {
     return (value) {
       final v = _parse(value ?? '');
-      if (v == null) return 'Valeur requise';
+      if (v == null) return l10n.valueRequired;
       if (v < min || v > max) {
-        return 'Entre ${_str(min)} et ${_str(max)} $unit';
+        return l10n.rangeError(_str(min), _str(max), unit);
       }
       return null;
     };
@@ -87,6 +92,7 @@ class _ProfileFormState extends State<ProfileForm> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
     final b = context.besse;
     const gap = SizedBox(height: BesseSpace.s6);
     final decimal = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))];
@@ -96,14 +102,14 @@ class _ProfileFormState extends State<ProfileForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Sexe', style: text.labelLarge),
+          Text(l10n.sex, style: text.labelLarge),
           const SizedBox(height: BesseSpace.s3),
           SegmentedButton<Sex>(
             emptySelectionAllowed: true,
             showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: Sex.female, label: Text('Femme')),
-              ButtonSegment(value: Sex.male, label: Text('Homme')),
+            segments: [
+              ButtonSegment(value: Sex.female, label: Text(l10n.female)),
+              ButtonSegment(value: Sex.male, label: Text(l10n.male)),
             ],
             selected: {if (_sex != null) _sex!},
             onSelectionChanged: (s) => setState(() {
@@ -114,99 +120,100 @@ class _ProfileFormState extends State<ProfileForm> {
           if (_sexError)
             Padding(
               padding: const EdgeInsets.only(top: BesseSpace.s2),
-              child: Text('Valeur requise',
+              child: Text(l10n.valueRequired,
                   style: text.bodySmall?.copyWith(color: b.error)),
             ),
           gap,
           TextFormField(
             key: const Key('age'),
             controller: _age,
-            decoration:
-                const InputDecoration(labelText: 'Âge', suffixText: 'ans'),
+            decoration: InputDecoration(
+                labelText: l10n.age, suffixText: l10n.yearsSuffix),
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            validator: _range(18, 110, 'ans'),
+            validator: _range(l10n, 18, 110, l10n.yearsSuffix),
           ),
           gap,
           TextFormField(
             key: const Key('height'),
             controller: _height,
             decoration:
-                const InputDecoration(labelText: 'Taille', suffixText: 'cm'),
+                InputDecoration(labelText: l10n.height, suffixText: 'cm'),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: decimal,
-            validator: _range(120, 230, 'cm'),
+            validator: _range(l10n, 120, 230, 'cm'),
           ),
           gap,
           TextFormField(
             key: const Key('weight'),
             controller: _weight,
             decoration:
-                const InputDecoration(labelText: 'Poids', suffixText: 'kg'),
+                InputDecoration(labelText: l10n.weight, suffixText: 'kg'),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: decimal,
-            validator: _range(35, 250, 'kg'),
+            validator: _range(l10n, 35, 250, 'kg'),
           ),
           const SizedBox(height: BesseSpace.s8),
-          Text('Seuil légal', style: text.labelLarge),
+          Text(l10n.legalLimit, style: text.labelLarge),
           const SizedBox(height: BesseSpace.s3),
           SegmentedButton<double>(
             showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: 0.5, label: Text('0,5 g/L')),
-              ButtonSegment(value: 0.2, label: Text('0,2 g/L')),
+            segments: [
+              for (final v in const [0.5, 0.2])
+                ButtonSegment(value: v, label: Text(formatBac(v, decimals: 1))),
             ],
             selected: {_limit},
             onSelectionChanged: (s) => setState(() => _limit = s.first),
           ),
           const SizedBox(height: BesseSpace.s2),
           Text(
-              '0,5 g/L de sang = 0,25 mg/L d\'air expiré (éthylotest). '
-              '0,2 g/L = 0,10 mg/L : permis probatoire et transport en commun.',
+              l10n.limitHelp(
+                  formatBac(0.5, decimals: 1),
+                  formatBreathValue(0.5),
+                  formatBac(0.2, decimals: 1),
+                  formatBreathValue(0.2)),
               style: text.bodySmall),
           gap,
           TextFormField(
             controller: _grams,
-            decoration: const InputDecoration(
-              labelText: 'Alcool pur par unité',
+            decoration: InputDecoration(
+              labelText: l10n.gramsPerUnit,
               suffixText: 'g',
-              helperText: 'Verre standard en France : 10 g',
+              helperText: l10n.gramsHelp,
+              helperMaxLines: 2,
             ),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: decimal,
-            validator: _range(5, 30, 'g'),
+            validator: _range(l10n, 5, 30, 'g'),
           ),
           gap,
           TextFormField(
             controller: _elimination,
-            decoration: const InputDecoration(
-              labelText: 'Vitesse d\'élimination',
+            decoration: InputDecoration(
+              labelText: l10n.eliminationTitle,
               suffixText: 'g/L/h',
-              helperText: 'Moyenne : 0,15. Plage habituelle : 0,10 à 0,20',
+              helperText: l10n.eliminationHelp(formatNumber(0.15, 2),
+                  formatNumber(0.10, 2), formatNumber(0.20, 2)),
+              helperMaxLines: 2,
             ),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: decimal,
-            validator: _range(0.05, 0.3, 'g/L/h'),
+            validator: _range(l10n, 0.05, 0.3, 'g/L/h'),
           ),
           const SizedBox(height: BesseSpace.s8),
-          Text('Précision du taux affiché', style: text.labelLarge),
+          Text(l10n.precisionTitle, style: text.labelLarge),
           const SizedBox(height: BesseSpace.s3),
           SegmentedButton<int>(
             showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: 2, label: Text('0,27')),
-              ButtonSegment(value: 3, label: Text('0,274')),
-              ButtonSegment(value: 4, label: Text('0,2743')),
+            segments: [
+              for (final d in const [2, 3, 4])
+                ButtonSegment(value: d, label: Text(formatNumber(0.2743, d))),
             ],
             selected: {_decimals},
             onSelectionChanged: (s) => setState(() => _decimals = s.first),
           ),
           const SizedBox(height: BesseSpace.s2),
-          Text(
-              'Avec 3 ou 4 décimales, le taux évolue à l\'écran en direct. '
-              'Cette précision est celle de l\'affichage : le calcul reste une '
-              'estimation.',
-              style: text.bodySmall),
+          Text(l10n.precisionHelp, style: text.bodySmall),
           const SizedBox(height: BesseSpace.s8),
           FilledButton(
             key: const Key('submitProfile'),

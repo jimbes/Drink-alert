@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/bac_calculator.dart';
 import '../state/app_scope.dart';
 import '../state/app_state.dart';
@@ -41,15 +42,14 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _add(AppState state, double units, {DateTime? at}) async {
     final drink = await state.addDrink(units, at: at);
     if (!mounted) return;
-    showConfirmation(
-        context, '${unitsLabel(units)} ajoutée${units > 1 ? 's' : ''}',
+    showConfirmation(context, unitsAddedLabel(units),
         onUndo: () => state.removeDrink(drink.id));
   }
 
   Future<void> _addMeal(AppState state, {DateTime? at}) async {
     final meal = await state.addMeal(at: at);
     if (!mounted) return;
-    showConfirmation(context, 'Repas ajouté',
+    showConfirmation(context, AppLocalizations.of(context).mealAdded,
         onUndo: () => state.removeMeal(meal.id));
   }
 
@@ -67,6 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
+    final l10n = AppLocalizations.of(context);
     final profile = state.profile!;
     final now = DateTime.now();
     final estimate = state.estimate(now);
@@ -85,7 +86,7 @@ class _HomeScreenState extends State<HomeScreen> {
         .toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Alcoolémie')),
+      appBar: AppBar(title: Text(l10n.homeTitle)),
       body: Column(
         children: [
           Expanded(
@@ -120,10 +121,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           const SizedBox(height: BesseSpace.s3),
                           Text(
-                            'Zone claire : jusqu\'où le taux peut aller si '
-                            'l\'alcool passe plus vite dans le sang (repas '
-                            'compris, avec un effet minimal) et s\'élimine '
-                            'lentement.',
+                            l10n.chartCaption,
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],
@@ -141,9 +139,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: BesseSpace.s6),
                 ],
                 Text(
-                  'Estimation théorique, variable selon l\'alimentation, la '
-                  'fatigue et les médicaments. Elle ne remplace pas un '
-                  'éthylotest. En cas de doute, ne prenez pas le volant.',
+                  l10n.disclaimer,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
@@ -189,6 +185,7 @@ class _HeroCardState extends State<_HeroCard> {
   Widget build(BuildContext context) {
     final b = context.besse;
     final text = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
     final profile = widget.state.profile!;
     final limit = profile.legalLimit;
     final decimals = profile.displayDecimals;
@@ -203,22 +200,23 @@ class _HeroCardState extends State<_HeroCard> {
     final rising = estimate.peakAt != null &&
         estimate.peakAt!.isAfter(now) &&
         estimate.peak > estimate.current;
-    final trend =
-        !estimate.isActive ? '' : (rising ? ' · en hausse' : ' · en baisse');
+    final trend = !estimate.isActive
+        ? ''
+        : ' · ${rising ? l10n.trendRising : l10n.trendFalling}';
 
     final String status;
     final warn =
         above || estimate.belowLimitAt != null || upper.current > limit;
     if (!estimate.isActive && !upper.isActive) {
-      status = 'Aucun alcool estimé';
+      status = l10n.statusNone;
     } else if (above) {
-      status = 'Au-dessus du seuil de ${formatLimit(limit)}';
+      status = l10n.statusAbove(formatLimit(limit));
     } else if (estimate.belowLimitAt != null) {
-      status = 'Va dépasser le seuil de ${formatLimit(limit)}';
+      status = l10n.statusWillExceed(formatLimit(limit));
     } else if (upper.current > limit) {
-      status = 'Peut-être au-dessus du seuil de ${formatLimit(limit)}';
+      status = l10n.statusMaybeAbove(formatLimit(limit));
     } else {
-      status = 'Sous le seuil de ${formatLimit(limit)}';
+      status = l10n.statusBelow(formatLimit(limit));
     }
 
     return Container(
@@ -230,7 +228,7 @@ class _HeroCardState extends State<_HeroCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('MAINTENANT',
+          Text(l10n.nowLabel,
               style: text.labelSmall?.copyWith(
                   color: BesseColors.textOnAccentMuted, letterSpacing: 1.4)),
           const SizedBox(height: BesseSpace.s3),
@@ -249,7 +247,7 @@ class _HeroCardState extends State<_HeroCard> {
           ),
           if (showUpper)
             Text(
-              'jusqu\'à $upperValue',
+              l10n.upTo(upperValue),
               key: const Key('upperBac'),
               style: text.titleMedium?.copyWith(
                 color: BesseColors.textOnAccent,
@@ -299,11 +297,12 @@ class _TimesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final rows = <Widget>[];
-    final limitLabel = 'Sous ${formatBac(limit)}';
+    final limitLabel = formatBac(limit);
     if (estimate.belowLimitAt != null) {
       rows.add(_TimeRow(
-        label: limitLabel,
+        label: l10n.belowLimit(limitLabel),
         time: estimate.belowLimitAt!,
         latest: upper.belowLimitAt,
         now: now,
@@ -311,7 +310,7 @@ class _TimesCard extends StatelessWidget {
       ));
     } else if (upper.belowLimitAt != null) {
       rows.add(_TimeRow(
-        label: '$limitLabel au plus tard',
+        label: l10n.belowLimitLatest(limitLabel),
         time: upper.belowLimitAt!,
         now: now,
         emphasize: true,
@@ -319,21 +318,21 @@ class _TimesCard extends StatelessWidget {
     }
     if (estimate.soberAt != null) {
       rows.add(_TimeRow(
-          label: 'Retour à 0',
+          label: l10n.backToZero,
           time: estimate.soberAt!,
           latest: upper.soberAt,
           now: now));
     } else if (upper.soberAt != null) {
       rows.add(_TimeRow(
-          label: 'Retour à 0 au plus tard', time: upper.soberAt!, now: now));
+          label: l10n.backToZeroLatest, time: upper.soberAt!, now: now));
     }
     if (estimate.peakAt != null) {
       final peak = formatBac(estimate.peak, decimals: decimals);
       final upperPeak = formatBac(upper.peak, decimals: decimals);
       rows.add(_TimeRow(
         label: upper.peak > estimate.peak && upperPeak != peak
-            ? 'Pic $peak\n(jusqu\'à $upperPeak)'
-            : 'Pic $peak',
+            ? l10n.peakRange(peak, upperPeak)
+            : l10n.peak(peak),
         time: estimate.peakAt!,
         now: now,
       ));
@@ -370,6 +369,7 @@ class _TimeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
     final remaining = time.difference(now);
     final late =
         latest != null && latest!.difference(time) >= const Duration(minutes: 5)
@@ -388,12 +388,12 @@ class _TimeRow extends StatelessWidget {
                   style: emphasize ? text.titleLarge : text.titleMedium),
               Text(
                 remaining.isNegative
-                    ? 'atteint'
-                    : 'dans ${formatDuration(remaining)}',
+                    ? l10n.reached
+                    : l10n.inDuration(formatDuration(remaining)),
                 style: text.bodySmall,
               ),
               if (late != null)
-                Text('au plus tard ${formatTime(late, reference: now)}',
+                Text(l10n.latestAt(formatTime(late, reference: now)),
                     style: text.bodySmall),
             ],
           ),
@@ -411,6 +411,7 @@ class _SessionEntries extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
     final total =
         entries.whereType<Drink>().fold<double>(0, (s, d) => s + d.units);
     return Card(
@@ -422,7 +423,8 @@ class _SessionEntries extends StatelessWidget {
                 BesseSpace.s6, BesseSpace.s6, BesseSpace.s6, BesseSpace.s3),
             child: Row(
               children: [
-                Expanded(child: Text('En cours', style: text.titleMedium)),
+                Expanded(
+                    child: Text(l10n.sessionTitle, style: text.titleMedium)),
                 Text(unitsLabel(total), style: text.labelMedium),
               ],
             ),
@@ -486,6 +488,7 @@ class _AddBarState extends State<_AddBar> {
   Widget build(BuildContext context) {
     final b = context.besse;
     final text = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
     final units = _units;
     final adjusting = units != null;
     final cancel = units == 0;
@@ -507,15 +510,12 @@ class _AddBarState extends State<_AddBar> {
                 key: const Key('adjustHint'),
                 children: [
                   Text(
-                    cancel ? 'Annuler' : '+${_label(units)}',
+                    cancel ? l10n.cancel : '+${_label(units)}',
                     style: text.headlineSmall?.copyWith(
                         fontFeatures: const [FontFeature.tabularFigures()]),
                   ),
                   Text(
-                    cancel
-                        ? 'Relâchez pour ne rien ajouter'
-                        : 'Glissez vers le haut ou le bas, relâchez pour '
-                            'ajouter',
+                    cancel ? l10n.releaseToCancel : l10n.dragHint,
                     style: text.bodySmall,
                     textAlign: TextAlign.center,
                   ),
@@ -531,7 +531,7 @@ class _AddBarState extends State<_AddBar> {
                   onLongPressEnd: (_) => _end(),
                   onLongPressCancel: () => setState(() => _units = null),
                   child: Semantics(
-                    hint: 'Appui long puis glisser pour ajuster la quantité',
+                    hint: l10n.addOneHint,
                     child: FilledButton(
                       key: const Key('addOne'),
                       style: cancel
@@ -545,10 +545,8 @@ class _AddBarState extends State<_AddBar> {
                         children: [
                           Text(
                             cancel
-                                ? 'Annuler'
-                                : (adjusting
-                                    ? '+${_label(units)}'
-                                    : '+1 unité'),
+                                ? l10n.cancel
+                                : '+${_label(adjusting ? units : 1)}',
                             key: const Key('addOneLabel'),
                             style: const TextStyle(
                                 fontFeatures: [FontFeature.tabularFigures()]),
@@ -568,7 +566,7 @@ class _AddBarState extends State<_AddBar> {
                 height: BesseSpace.controlHeight,
                 child: IconButton.outlined(
                   key: const Key('addMeal'),
-                  tooltip: 'Repas',
+                  tooltip: l10n.meal,
                   onPressed: widget.onMeal,
                   icon: const Icon(Icons.restaurant),
                 ),
@@ -578,7 +576,7 @@ class _AddBarState extends State<_AddBar> {
                 width: BesseSpace.controlHeight,
                 height: BesseSpace.controlHeight,
                 child: IconButton.outlined(
-                  tooltip: 'Autre quantité, heure ou repas passé',
+                  tooltip: l10n.customTooltip,
                   onPressed: widget.onCustom,
                   icon: const Icon(Icons.more_time),
                 ),

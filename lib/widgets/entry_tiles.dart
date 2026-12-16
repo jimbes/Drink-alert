@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_localizations.dart';
 import '../models/drink.dart';
 import '../models/meal.dart';
 import '../state/app_state.dart';
@@ -32,6 +33,7 @@ class EntryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
     final e = entry;
     final String title;
     final String? subtitle;
@@ -40,13 +42,13 @@ class EntryTile extends StatelessWidget {
     if (e is Drink) {
       final grams = e.units * (state.profile?.gramsPerUnit ?? 10);
       title = unitsLabel(e.units);
-      subtitle = '${formatUnits(grams)} g d\'alcool pur'
-          '${state.isFed(e) ? ' · pendant un repas' : ''}';
+      subtitle = '${l10n.pureAlcohol(formatUnits(grams))}'
+          '${state.isFed(e) ? ' · ${l10n.duringMeal}' : ''}';
       icon = Icons.local_bar_outlined;
       time = e.time;
     } else {
       e as Meal;
-      title = 'Repas';
+      title = l10n.meal;
       subtitle = null;
       icon = Icons.restaurant;
       time = e.time;
@@ -63,7 +65,7 @@ class EntryTile extends StatelessWidget {
               style: text.titleSmall),
           if (showDelete)
             IconButton(
-              tooltip: 'Supprimer',
+              tooltip: l10n.delete,
               icon: const Icon(Icons.close, size: 20),
               onPressed: () => deleteEntryWithUndo(context, state, e),
             ),
@@ -75,11 +77,12 @@ class EntryTile extends StatelessWidget {
 
 void deleteEntryWithUndo(BuildContext context, AppState state, Object entry) {
   final isMeal = entry is Meal;
+  final l10n = AppLocalizations.of(context);
   if (entry is Drink) state.removeDrink(entry.id);
   if (entry is Meal) state.removeMeal(entry.id);
   showConfirmation(
     context,
-    isMeal ? 'Repas supprimé' : 'Consommation supprimée',
+    isMeal ? l10n.mealDeleted : l10n.drinkDeleted,
     onUndo: () => entry is Drink
         ? state.restoreDrink(entry)
         : state.restoreMeal(entry as Meal),

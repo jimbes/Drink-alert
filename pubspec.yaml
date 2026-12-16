@@ -25,6 +25,7 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.4
 
 flutter:
+  generate: true
   uses-material-design: true
   # Polices du Besse Design System (Newsreader + Mulish).
   # Déposer les fichiers .ttf dans assets/fonts/ puis décommenter :

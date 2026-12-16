@@ -44,6 +44,11 @@ Il faut Flutter et Node avec Playwright (`npm i -D playwright` puis
 2. les place dans un cadre de téléphone sous un titre (`compose.js`,
    police Mulish du Besse Design System, licence OFL).
 
+Écrans dans une autre langue : la variable `LOCALE` (`de_DE`, `en_US`…)
+règle la langue des écrans rendus, par exemple
+`LOCALE=de_DE SCENE=home OUT=home.png flutter test store/tools/store_screens_test.dart`.
+Les titres de `compose.js` restent en français.
+
 Les titres et sous-titres sont dans `compose.js` (`SHOTS`). L'heure et le
 texte de la notification y sont aussi écrits en dur : à mettre à jour si
 le scénario de démonstration change.

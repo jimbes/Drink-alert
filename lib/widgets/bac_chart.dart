@@ -1,12 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart' show DateFormat;
 
 import '../models/drink.dart';
 import '../models/meal.dart';
 import '../services/bac_calculator.dart';
 import '../theme/besse_theme.dart';
+import '../utils/format.dart';
 
 /// Courbe d'alcoolémie : passé en trait plein, projection en trait clair,
 /// seuil légal en pointillés, chaque prise marquée sur la courbe.
@@ -123,8 +123,7 @@ class _BacChartPainter extends CustomPainter {
     for (double v = 0; v <= yMax + 1e-9; v += step) {
       final y = at(t0, v).dy;
       canvas.drawLine(Offset(plot.left, y), Offset(plot.right, y), grid);
-      _label(
-          canvas, v.toStringAsFixed(2).replaceAll('.', ','), Offset(0, y - 7),
+      _label(canvas, formatNumber(v, 2), Offset(0, y - 7),
           maxWidth: _leftPad - 4);
     }
 
@@ -135,9 +134,9 @@ class _BacChartPainter extends CustomPainter {
         !h.isAfter(t0.add(Duration(minutes: spanMin.toInt())));
         h = h.add(Duration(hours: hourStep))) {
       final x = at(h, 0).dx;
-      _label(canvas, DateFormat.Hm('fr_FR').format(h),
-          Offset(x - 16, plot.bottom + 4),
-          maxWidth: 32, center: true);
+      // « 23:00 », ou « 11 PM » là où l'heure s'écrit sur 12 h.
+      _label(canvas, formatHourTick(h), Offset(x - 20, plot.bottom + 4),
+          maxWidth: 40, center: true);
     }
 
     // Seuil légal.
@@ -286,11 +285,7 @@ class _BacChartPainter extends CustomPainter {
     tp.paint(canvas, center - Offset(tp.width / 2, tp.height / 2));
   }
 
-  static String _units(double u) => u == 0.5
-      ? '½'
-      : (u == u.roundToDouble()
-          ? u.toStringAsFixed(0)
-          : u.toStringAsFixed(1).replaceAll('.', ','));
+  static String _units(double u) => u == 0.5 ? '½' : formatUnits(u);
 
   void _label(Canvas canvas, String text, Offset offset,
       {required double maxWidth, bool center = false, bool bold = false}) {

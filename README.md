@@ -120,6 +120,23 @@ La variabilité entre personnes reste de l'ordre de ±20 à 30 % (vitesse
 d'élimination de 0,10 à 0,20 g/L/h, effet variable selon la taille du
 repas). Le résultat est une estimation, pas une mesure.
 
+## Langues
+
+Interface en 9 langues : français, anglais, espagnol, portugais, italien,
+allemand, néerlandais, polonais et suédois (pays ciblés sur Google Play).
+
+- Au lancement, l'appli suit la langue du téléphone ; si elle n'est pas
+  traduite, la première langue traduite de la liste du téléphone, sinon
+  l'anglais. Onglet Profil > Langue pour en choisir une autre.
+- Le pays du téléphone règle les formats (virgule ou point, heure sur 12 h
+  aux États-Unis) et les valeurs proposées à la création du profil :
+  seuil de 0,2 g/L en Pologne et en Suède ; verre standard de 14 g aux
+  États-Unis, 8 g au Royaume-Uni, 12 g en Suède et en Italie, 10 g ailleurs.
+  `lib/l10n/locales.dart`.
+- Textes : `lib/l10n/app_<langue>.arb`, modèle `app_fr.arb`. Après une
+  modification, `flutter gen-l10n` régénère `app_localizations*.dart`.
+  Les traductions n'ont pas encore été relues par des locuteurs natifs.
+
 ## Design
 
 Le thème suit le **Besse Design System** :
