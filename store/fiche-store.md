@@ -90,6 +90,19 @@ confidentialité.
 **Catégorie** : Santé et remise en forme (Google Play), Santé et forme
 (App Store).
 
+**Tags Google Play** (Présence sur le Store > Paramètres du Store, 5
+au maximum, choisis dans la liste proposée par la console). Par ordre de
+priorité, prendre ceux qui se rapprochent le plus de :
+1. suivi de santé ;
+2. santé et forme ;
+3. calculatrice ;
+4. sécurité ou prévention ;
+5. outils / suivi personnel.
+
+Google Play n'a pas de champ de mots-clés : la recherche s'appuie sur le
+titre, la description courte et la description longue, qui contiennent
+déjà alcoolémie, taux, verre, seuil, repas et prévention.
+
 **Public cible et âge**
 - Google Play, « Public cible et contenu » : 18 ans et plus uniquement.
 - Questionnaire de classification (IARC) : répondre oui aux références à
