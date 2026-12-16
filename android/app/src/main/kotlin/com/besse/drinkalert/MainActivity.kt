@@ -1,4 +1,4 @@
-package com.besse.drink_alert
+package com.besse.drinkalert
 
 import io.flutter.embedding.android.FlutterActivity
 

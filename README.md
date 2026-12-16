@@ -234,6 +234,11 @@ Captures Google Play et App Store, bannière et icône dans `store/`
 (détails et régénération : `store/README.md`). L'appli iOS est déclarée
 iPhone uniquement.
 
+## Identifiants
+
+Android (`applicationId`) et iOS (bundle) : `com.besse.drinkalert`, sur le
+modèle des autres applis Besse.
+
 ## Structure
 
 ```
