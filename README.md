@@ -176,6 +176,10 @@ Le build iOS nécessite un Mac avec Xcode.
      le lien fixe vers la dernière version ;
    - seules les 10 dernières releases automatiques sont gardées (les
      releases de tags `v*` restent).
+4. **App Bundle Google Play** (`.aab`), signé avec la clé d'importation :
+   artefact `drink-alert-aab` du run (90 jours), à télécharger depuis
+   l'onglet Actions puis à envoyer dans la Play Console. Sans les secrets
+   de signature, le bundle est compilé pour vérification mais pas publié.
 
 Le numéro de build (versionCode) est le numéro du run, donc chaque APK
 peut s'installer par-dessus le précédent. Pour changer de version affichée,
@@ -206,6 +210,13 @@ Puis, dans GitHub > Settings > Secrets and variables > Actions :
 Conserver `upload-keystore.jks` en lieu sûr : sans lui, impossible de
 publier une mise à jour. En local, le même mécanisme lit
 `android/key.properties` (ignoré par git).
+
+Pour Google Play, cette clé est la **clé d'importation** : à la première
+version, accepter la signature des applis par Google Play (Google garde
+la clé de signature finale). Si la clé d'importation est perdue, le
+support Google Play peut la réinitialiser. Les appareils installés depuis
+Google Play et ceux installés depuis l'APK GitHub n'ont pas la même
+signature : passer de l'un à l'autre demande de désinstaller l'appli.
 
 ## Site de présentation
 

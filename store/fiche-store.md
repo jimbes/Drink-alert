@@ -135,9 +135,10 @@ déjà alcoolémie, taux, verre, seuil, repas et prévention.
 2. Générer la clé de signature et l'ajouter aux secrets GitHub (README,
    « Clé de signature »). Elle sert de clé d'importation ; activer la
    signature des applis par Google Play.
-3. Produire un Android App Bundle (`.aab`) : Google Play n'accepte plus
-   les APK pour une nouvelle appli. La CI ne produit aujourd'hui que des
-   APK.
+3. Récupérer l'Android App Bundle (`.aab`) : la CI le produit à chaque
+   run, artefact `drink-alert-aab` (onglet Actions du dépôt), dès que les
+   secrets de signature sont en place. À la première version, accepter la
+   signature des applis par Google Play.
 4. Pour un compte personnel récent : test fermé avec au moins 12 testeurs
    pendant 14 jours avant de pouvoir publier en production.
 

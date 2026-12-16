@@ -36,7 +36,7 @@ jobs:
       - run: flutter test
 
   apk:
-    name: APK Android
+    name: Android (APK et AAB)
     needs: check
     runs-on: ubuntu-latest
     steps:
@@ -98,6 +98,36 @@ jobs:
           name: drink-alert-apk
           path: ${{ steps.apk.outputs.name }}
           retention-days: 30
+
+      # App Bundle pour Google Play. Toujours compilé, pour vérifier qu'il
+      # passe ; publié comme artefact seulement s'il est signé avec la clé
+      # d'importation (Google Play refuse un bundle signé en debug).
+      - name: Build App Bundle (Google Play)
+        run: flutter build appbundle --release --build-number=${{ github.run_number }}
+
+      - name: Renommer l'App Bundle
+        id: aab
+        if: steps.sign.outputs.release == 'true'
+        run: |
+          NAME="drink-alert-${{ steps.apk.outputs.version }}-${{ github.run_number }}.aab"
+          mv build/app/outputs/bundle/release/app-release.aab "$NAME"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          {
+            echo "### App Bundle Google Play"
+            echo
+            echo "Artefact **drink-alert-aab** : \`$NAME\`, version ${{ steps.apk.outputs.version }}, code de version ${{ github.run_number }}."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: steps.aab.outcome == 'success'
+        with:
+          name: drink-alert-aab
+          path: ${{ steps.aab.outputs.name }}
+          retention-days: 90
+
+      - name: App Bundle non publié
+        if: steps.sign.outputs.release != 'true'
+        run: echo "::warning::App Bundle non publié : il faut les secrets ANDROID_KEYSTORE_* pour le signer avec la clé d'importation Google Play."
 
       # Release GitHub : à chaque push sur la branche par défaut, sur un tag
       # v* ou au lancement manuel. L'APK y est aussi publié sous le nom fixe
